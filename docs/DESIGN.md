@@ -259,7 +259,8 @@ player gets better rather than just getting told. Craps, Baccarat, Liar's Dice a
 Hint without a Right score: Craps and Baccarat have better and worse bets rather than one
 right one, Liar's Dice is a bluffing game (Hint gives the odds from your own dice), and
 Mines teaches reasoning (Hint outlines a square the numbers prove, and the number that
-proves it). The solitaires (Solitaire, Spider, Free Cells, Pyramid), the word games,
+proves it). Spades and Hearts have Hint without a Right score (card play by rules of thumb). The
+solitaires (Solitaire, Spider, Free Cells, Pyramid), the word games,
 Peg Solitaire and Cross Sums keep plain Hint buttons, which suggest a move (or a word, or
 a square) rather than teach a strategy.
 
@@ -281,7 +282,8 @@ a square) rather than teach a strategy.
   the winning chance with the pot odds (bestBet in src/core/betting.ts, shared with
   Five-Card Draw, which draws by the book). Some are rules of thumb, said so in the rules:
   Euchre counts the hand for trump (Strong's count) and hints card play by Strong's rules of
-  thumb (not scored, since good players differ), Yacht weighs each box against what it
+  thumb (not scored, since good players differ), as do Spades and Hearts (Hearts' passes
+  too), Yacht weighs each box against what it
   usually scores, looking ahead over the rolls left. Shut the Box is exact, from a table
   of every set of open tiles. Pig is exact too: the best play to win for every score,
   worked out by scripts/make-pig.mjs (Neller and Presser's method) into policy.ts. Craps and Baccarat rank bets by the house's share (Baccarat's

@@ -160,10 +160,15 @@ const without = (cards: Card[], test: (c: Card) => boolean) => {
   return rest.length ? rest : cards;
 };
 
-/** Easy passes at random. Strong passes the queen of spades, unprotected high spades, and high cards in short suits. */
+/** Easy passes at random. Strong passes by passAdvice. */
 export function choosePass(s: State, seat: Seat, rng: Rng = Math.random): Card[] {
+  if (s.level === 'easy') return shuffle(s.hands[seat], rng).slice(0, 3);
+  return passAdvice(s, seat);
+}
+
+/** The 3 cards to pass by Strong's rules: the queen of spades, unprotected high spades, and high cards in short suits. */
+export function passAdvice(s: State, seat: Seat): Card[] {
   const hand = s.hands[seat];
-  if (s.level === 'easy') return shuffle(hand, rng).slice(0, 3);
   const count = (suit: Suit) => hand.filter((c) => c.suit === suit).length;
   const danger = (c: Card) => {
     if (isQueenOfSpades(c)) return 100;
@@ -173,10 +178,16 @@ export function choosePass(s: State, seat: Seat, rng: Rng = Math.random): Card[]
   return [...hand].sort((a, b) => danger(b) - danger(a)).slice(0, 3);
 }
 
-/** Easy plays any legal card. Strong avoids points, sheds danger and remembers what's been played. */
-export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
+/** The best card to play by Strong's rules of thumb, and why (Hint, and Strong's own play). */
+export interface PlayAdvice {
+  card: Card;
+  why: string;
+}
+
+/** Strong's play: avoid points, shed danger, and remember what's been played. */
+export function playAdvice(s: State, seat: Seat): PlayAdvice {
   const legal = legalPlays(s, seat);
-  if (s.level === 'easy' || legal.length === 1) return legal[randomInt(legal.length, rng)];
+  if (legal.length === 1) return { card: legal[0], why: 'It’s the only card you can play.' };
   const hand = s.hands[seat];
   const queenOut = s.played.some(isQueenOfSpades);
   const holdsQueen = hand.some(isQueenOfSpades);
@@ -184,10 +195,11 @@ export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
   if (!s.trick.length) {
     // Lead low spades to flush out the queen, when we can't be the one stuck with it.
     const spades = legal.filter((c) => c.suit === 'S');
-    if (!queenOut && !holdsQueen && spades.length && spades.every((c) => highRank(c) < 12)) return lowest(spades);
+    if (!queenOut && !holdsQueen && spades.length && spades.every((c) => highRank(c) < 12))
+      return { card: lowest(spades), why: 'Lead a low spade to drive out the queen of spades: your spades are too low to win it.' };
     // Holding the queen, keep every spade to guard it. Otherwise don't lead the ace or king into it.
     const safe = without(legal, (c) => c.suit === 'S' && (holdsQueen || (highRank(c) >= 12 && !queenOut)));
-    return lowest(without(safe, (c) => c.suit === 'H'));
+    return { card: lowest(without(safe, (c) => c.suit === 'H')), why: 'Lead a low card, so someone else is likely to win the trick.' };
   }
 
   const led = s.trick[0].card.suit;
@@ -196,23 +208,38 @@ export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
   if (legal[0].suit === led) {
     const winning = highest(s.trick.filter((p) => p.card.suit === led).map((p) => p.card));
     const queen = legal.find(isQueenOfSpades);
-    if (queen && highRank(winning) > 12) return queen; // the ace or king of spades is winning: hand them the queen
-    if (last && !trickPoints) return highest(without(legal, isQueenOfSpades)); // a free trick: shed a high card
+    if (queen && highRank(winning) > 12) return { card: queen, why: 'A higher spade is winning this trick: give it the queen of spades.' };
+    if (last && !trickPoints)
+      return { card: highest(without(legal, isQueenOfSpades)), why: 'This trick has no points and you play last: get rid of a high card safely.' };
     const under = legal.filter((c) => highRank(c) < highRank(winning));
-    if (under.length) return highest(under); // duck as high as possible
+    if (under.length) return { card: highest(under), why: 'Play your highest card that still loses this trick.' };
     const noQueen = without(legal, isQueenOfSpades);
-    return last ? highest(noQueen) : lowest(noQueen); // we'll win it anyway
+    return last
+      ? { card: highest(noQueen), why: 'You’ll win this trick anyway, so win it with your highest card.' }
+      : { card: lowest(noQueen), why: 'You can’t stay under, so play low: someone after you may still win it.' };
   }
 
   // Can't follow suit: dump the most dangerous card.
   const queen = legal.find(isQueenOfSpades);
-  if (queen) return queen;
+  if (queen) return { card: queen, why: 'You can’t follow suit: get rid of the queen of spades.' };
   const bigSpades = legal.filter((c) => c.suit === 'S' && highRank(c) > 12);
-  if (!queenOut && bigSpades.length) return highest(bigSpades);
+  if (!queenOut && bigSpades.length) return { card: highest(bigSpades), why: 'You can’t follow suit: get rid of a high spade while the queen is still out.' };
   const hearts = legal.filter((c) => c.suit === 'H');
-  if (hearts.length) return highest(hearts);
+  if (hearts.length) return { card: highest(hearts), why: 'You can’t follow suit: get rid of your highest heart.' };
   const count = (suit: Suit) => hand.filter((c) => c.suit === suit).length;
-  return [...legal].sort((a, b) => count(a.suit) - count(b.suit) || highRank(b) - highRank(a))[0];
+  return {
+    card: [...legal].sort((a, b) => count(a.suit) - count(b.suit) || highRank(b) - highRank(a))[0],
+    why: 'You can’t follow suit: get rid of a high card from your shortest suit.',
+  };
+}
+
+/** Easy plays any legal card; Strong plays by playAdvice. */
+export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
+  if (s.level === 'easy') {
+    const legal = legalPlays(s, seat);
+    return legal[randomInt(legal.length, rng)];
+  }
+  return playAdvice(s, seat).card;
 }
 
 export function isValidState(s: unknown): s is State {

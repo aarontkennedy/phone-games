@@ -1,3 +1,4 @@
+import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
 import { cardId } from '../../core/cards';
 import { RECENT_HTML, recentMoves } from '../../core/recent';
@@ -10,12 +11,14 @@ import {
   chooseCard,
   collect,
   estimateTricks,
+  handOrder,
   isValidState,
   legalPlays,
   newGame,
   nextRound,
   partnerOf,
   play,
+  playAdvice,
   teamBid,
   teamTricks,
   winner,
@@ -79,6 +82,9 @@ export function mount(container: HTMLElement): () => void {
   const bidBtn = container.querySelector<HTMLButtonElement>('[data-bid]')!;
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
   const recent = recentMoves(container, 'spades');
+  const controlsEl = container.querySelector<HTMLElement>('.controls')!;
+  /** Hint for card play: the card Strong would play, and why. Not scored. */
+  const coaching = coach('spades');
 
   const suggestion = () => Math.round(estimateTricks(state.hands[0]));
   const myBidTurn = () => state.phase === 'bidding' && state.turn === 0;
@@ -89,6 +95,7 @@ export function mount(container: HTMLElement): () => void {
     if (fresh(next) && !fresh(state)) recent.clear();
     else recent.add(moveText(state, next));
     const wasMyBid = myBidTurn();
+    if (next.turn !== state.turn || next.trick.length !== state.trick.length || next.phase !== state.phase) coaching.asked = false;
     state = next;
     if (myBidTurn() && !wasMyBid) myBid = suggestion();
     save(STATE_KEY, state);
@@ -151,7 +158,8 @@ export function mount(container: HTMLElement): () => void {
       card: state.trick.find((p) => p.seat === seat)?.card,
       turn: (state.phase === 'bidding' || (state.phase === 'playing' && state.trick.length < 4)) && state.turn === seat,
     }));
-    boardEl.innerHTML = seats + handHtml(state.hands[0], { playable: myPlayTurn() ? legalPlays(state, 0) : [] });
+    const hint = myPlayTurn() && coaching.asked ? [playAdvice(state, 0).card] : [];
+    boardEl.innerHTML = seats + handHtml(handOrder(state.hands[0]), { playable: myPlayTurn() ? legalPlays(state, 0) : [], keepOrder: true, marked: { hint } });
 
     usEl.textContent = String(state.scores[0]);
     themEl.textContent = String(state.scores[1]);
@@ -162,6 +170,8 @@ export function mount(container: HTMLElement): () => void {
     container.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = myBid <= 0;
     container.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = myBid >= 13;
     statusEl.textContent = statusText();
+    controlsEl.querySelector('.coach')?.remove();
+    if (myPlayTurn()) controlsEl.insertAdjacentHTML('afterbegin', coaching.html(coaching.asked ? `Best: play the <b>outlined card</b>. ${playAdvice(state, 0).why}` : ''));
 
     if (state.phase === 'roundOver') showOverlay(boardEl, 'Round over', [['Next round', () => update(nextRound(state))]]);
     else if (state.phase === 'gameOver') {
@@ -174,6 +184,11 @@ export function mount(container: HTMLElement): () => void {
   boardEl.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLButtonElement>('[data-hand]');
     if (el) update(play(state, 0, state.hands[0].find((c) => cardId(c) === el.dataset.card)!));
+  });
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
+    render();
   });
   biddingEl.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLButtonElement>('button');

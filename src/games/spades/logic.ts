@@ -5,7 +5,7 @@
 // team to 500 wins. Pure functions: every action returns a new State, or null.
 import { isCard, isFullDeck, sameCard, shuffledDeck, type Card, type Suit } from '../../core/cards';
 import { randomInt, type Rng } from '../../core/random';
-import { SEATS, dealFour, followSuit, highRank, nextSeat, trickWinner, type Play, type Seat } from '../../core/tricks';
+import { SEATS, SEAT_NAMES, dealFour, followSuit, highRank, nextSeat, trickWinner, type Play, type Seat } from '../../core/tricks';
 
 export type Level = 'easy' | 'strong';
 export type Phase = 'bidding' | 'playing' | 'roundOver' | 'gameOver';
@@ -222,48 +222,89 @@ export function chooseBid(s: State, seat: Seat, rng: Rng = Math.random): number 
   return Math.max(1, Math.min(Math.round(est), 13 - others));
 }
 
-/** Easy plays any legal card. Strong works toward the team's bid without taking extra bags. */
-export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
-  const legal = legalPlays(s, seat);
-  if (s.level === 'easy' || legal.length === 1) return legal[randomInt(legal.length, rng)];
+/** The best card to play by Strong's rules of thumb, and why (Hint, and Strong's own play). */
+export interface PlayAdvice {
+  card: Card;
+  why: string;
+}
 
+/**
+ * Strong's play, working toward the team's bid without taking extra tricks (bags). Leading:
+ * a card nobody can beat in its suit while the team needs tricks, otherwise a low card, not
+ * a spade. Following: protect a nil bid (yours, your partner's, or catch theirs), let a
+ * partner who's winning keep the trick, win as cheaply as possible while tricks are needed,
+ * and otherwise stay under (low while tricks are needed, so high cards are kept for later).
+ */
+export function playAdvice(s: State, seat: Seat): PlayAdvice {
+  const legal = legalPlays(s, seat);
+  if (legal.length === 1) return { card: legal[0], why: 'It’s the only card you can play.' };
   const team = teamOf(seat);
   const partner = partnerOf(seat);
   const nil = s.bids[seat] === 0;
   const partnerNil = s.bids[partner] === 0;
   const need = teamBid(s, team) - teamTricks(s, team);
   const wantTricks = !nil && need > 0;
-  const beats = (a: Card, b: Card) =>
-    a.suit === b.suit ? highRank(a) > highRank(b) : a.suit === 'S';
+  const beats = (a: Card, b: Card) => (a.suit === b.suit ? highRank(a) > highRank(b) : a.suit === 'S');
+  const needs = `Your team needs ${need} more trick${need === 1 ? '' : 's'}`;
 
   if (!s.trick.length) {
     const nonSpades = legal.filter((c) => c.suit !== 'S');
-    if (nil) return lowest(nonSpades.length ? nonSpades : legal);
+    const low = lowest(nonSpades.length ? nonSpades : legal);
+    if (nil) return { card: low, why: 'You bid nil, so lead a low card that someone else is likely to beat.' };
     if (wantTricks) {
-      // Lead a card nobody can beat in its suit: an ace, or a king once its ace is gone.
+      // A card nobody can beat in its suit: an ace, or a king once its ace is gone.
       const sure = legal.filter((c) => {
         const higher = [14, 13, 12].filter((r) => r > highRank(c));
         return higher.every((r) => s.played.some((p) => p.suit === c.suit && highRank(p) === r) || legal.some((h) => h.suit === c.suit && highRank(h) === r));
       });
-      if (sure.length) return highest(sure);
+      if (sure.length) return { card: highest(sure), why: `${needs}, and nobody has a higher card in this suit.` };
+      return { card: low, why: `${needs}, but nothing here is sure to win: lead low and keep your high cards and spades for later.` };
     }
-    return lowest(nonSpades.length ? nonSpades : legal);
+    return { card: low, why: 'Your team has made its bid, so lead low: extra tricks are bags.' };
   }
 
   const winning = s.trick.reduce((best, p) => (beats(p.card, best.card) ? p : best));
   const winners = legal.filter((c) => beats(c, winning.card));
   const losers = legal.filter((c) => !beats(c, winning.card));
   const last = s.trick.length === 3;
+  const led = s.trick[0].card.suit;
 
-  if (nil) return losers.length ? highest(losers) : lowest(legal); // stay under, shedding high cards
-  if (partnerNil && winning.seat === partner) {
-    return winners.length ? lowest(winners) : lowest(legal); // take it away from our nil bidder
+  if (nil) {
+    if (losers.length) return { card: highest(losers), why: 'You bid nil: play your highest card that still loses this trick.' };
+    return { card: lowest(legal), why: 'You bid nil but every card you have wins this trick: play your lowest.' };
   }
-  const opponentNil = s.bids[winning.seat] === 0 && teamOf(winning.seat) !== team;
-  if (opponentNil) return losers.length ? highest(losers) : lowest(legal); // leave them stuck with it
-  if (winning.seat === partner && (last || highRank(winning.card) >= 13)) return lowest(losers.length ? losers : legal);
-  if (wantTricks && winners.length) return lowest(winners);
-  return losers.length ? (last ? highest(losers) : lowest(losers)) : lowest(legal);
+  if (partnerNil && winning.seat === partner) {
+    if (winners.length) return { card: lowest(winners), why: 'North bid nil and is winning this trick: take it from them.' };
+    return { card: lowest(legal), why: 'North bid nil and is winning this trick, but you can’t beat them: play low.' };
+  }
+  if (s.bids[winning.seat] === 0 && teamOf(winning.seat) !== team && losers.length)
+    return { card: highest(losers), why: `${SEAT_NAMES[winning.seat]} bid nil and is winning this trick: stay under so they’re stuck with it.` };
+  // Partner has it: last to play, or with an ace or king.
+  if (winning.seat === partner && (last || highRank(winning.card) >= 13))
+    return { card: lowest(losers.length ? losers : legal), why: 'Your partner is winning this trick, so play your lowest card.' };
+  if (wantTricks && winners.length) {
+    const w = lowest(winners);
+    return { card: w, why: w.suit === 'S' && led !== 'S' ? `${needs}: trump it with your lowest spade that wins.` : `${needs}: win it as cheaply as you can.` };
+  }
+  if (!losers.length) return { card: lowest(legal), why: 'Every card you have wins this trick: play your lowest.' };
+  if (wantTricks) return { card: lowest(losers), why: 'You can’t win this trick, so play your lowest card.' };
+  if (last) return { card: highest(losers), why: 'Your team has made its bid: get rid of your highest card that still loses this trick.' };
+  return { card: lowest(losers), why: 'Your team has made its bid, so stay under: extra tricks are bags.' };
+}
+
+/** Easy plays any legal card; Strong plays by playAdvice. */
+export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
+  if (s.level === 'easy') {
+    const legal = legalPlays(s, seat);
+    return legal[randomInt(legal.length, rng)];
+  }
+  return playAdvice(s, seat).card;
+}
+
+/** Your hand in the order to show it: diamonds, clubs, hearts, then spades (trump) at the right, low to high. */
+export function handOrder(hand: Card[]): Card[] {
+  const order: Suit[] = ['D', 'C', 'H', 'S'];
+  return [...hand].sort((a, b) => order.indexOf(a.suit) - order.indexOf(b.suit) || highRank(a) - highRank(b));
 }
 
 export function isValidState(s: unknown): s is State {

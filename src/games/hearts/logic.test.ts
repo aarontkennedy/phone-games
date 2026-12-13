@@ -6,6 +6,8 @@ import {
   cardPoints,
   chooseCard,
   choosePass,
+  passAdvice,
+  playAdvice,
   collect,
   isValidState,
   legalPlays,
@@ -192,6 +194,27 @@ describe('computer players', () => {
   });
 
   const pick = (hands: string[], o: Partial<State>, seat: Seat = 0) => chooseCard(position(hands, o), seat);
+
+  it('advises Strong’s pass whatever the computer players’ level', () => {
+    const s = position(['QS AS 2S 3D 4D 5D 6D 7D 8D 9D 10D JD 2H'], { phase: 'passing', level: 'easy' });
+    expect(passAdvice(s, 0)).toEqual(cards('QS AS JD'));
+  });
+
+  it('gives a reason with each play', () => {
+    const why = (hands: string[], o: Partial<State>) => playAdvice(position(hands, o), 0).why;
+    expect(why(['2C', '', '', ''], {})).toBe('It’s the only card you can play.');
+    expect(why(['3S 9S 2D', 'QS', '', ''], {})).toMatch(/^Lead a low spade to drive out the queen/);
+    expect(why(['3S QS 9D', '', '', ''], {})).toBe('Lead a low card, so someone else is likely to win the trick.');
+    expect(why(['QS 2S', 'AS', '', ''], { trick: trick(1, 'AS') })).toBe('A higher spade is winning this trick: give it the queen of spades.');
+    expect(why(['KD 2D', '', '', ''], { trick: trick(1, '5D 6D 7D') })).toMatch(/^This trick has no points and you play last/);
+    expect(why(['KD 2D', '', '', ''], { trick: trick(2, '5D 6D') })).toBe('Play your highest card that still loses this trick.');
+    expect(why(['KD QD', '', '', ''], { trick: trick(1, '5D 6H 7D') })).toBe('You’ll win this trick anyway, so win it with your highest card.');
+    expect(why(['KD QD', '', '', ''], { trick: trick(2, '5D 6D') })).toMatch(/^You can’t stay under, so play low/);
+    expect(why(['QS 2H', '', '', ''], { trick: trick(1, '5D') })).toBe('You can’t follow suit: get rid of the queen of spades.');
+    expect(why(['AS 2H', 'QS', '', ''], { trick: trick(1, '5D') })).toMatch(/^You can’t follow suit: get rid of a high spade/);
+    expect(why(['9H 2H 3C', '', '', ''], { trick: trick(1, '5D') })).toBe('You can’t follow suit: get rid of your highest heart.');
+    expect(why(['9C 2S 3S', '', '', ''], { trick: trick(1, '5D') })).toMatch(/^You can’t follow suit: get rid of a high card from your shortest suit/);
+  });
 
   it('Strong leads low spades to flush out the queen, but not while holding it', () => {
     expect(pick(['3S 9S 2D', 'QS', '', ''], {})).toEqual(card('3S')); // West still has the queen

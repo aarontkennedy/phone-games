@@ -28,6 +28,24 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 
+describe('Hearts hints', () => {
+  it('outlines the 3 cards to pass, and says why', () => {
+    const { $, $$ } = setup(position(['QS AS 2S 3D 4D 5D 6D 7D 8D 9D 10D JD 2H', '', '', ''], { phase: 'passing', tricksPlayed: 0 }));
+    $('[data-hint]').click();
+    expect($('[data-tip]').textContent).toMatch(/^Best: pass the outlined cards: the queen of spades/);
+    expect($$('.card.hint').map((c) => c.dataset.card).sort()).toEqual(['AS', 'JD', 'QS']);
+  });
+
+  it('outlines a good card to play, with the reason', () => {
+    const { $, $$, tapCard } = setup(position(['KD 2D', '3C', '4C', '5C'], { trick: trick(1, '5D 6D 7D') }));
+    $('[data-hint]').click();
+    expect($('[data-tip]').textContent).toMatch(/^Best: play the outlined card\. This trick has no points and you play last/);
+    expect($$('.card.hint').map((c) => c.dataset.card)).toEqual(['KD']);
+    tapCard('2D');
+    expect($('[data-hint]')).toBeNull();
+  });
+});
+
 describe('Hearts recent moves', () => {
   const recent = (c: HTMLElement) => [...c.querySelectorAll('[data-recent] li')].map((li) => li.textContent);
 

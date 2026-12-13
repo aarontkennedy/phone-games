@@ -9,6 +9,8 @@ import {
   collect,
   estimateTricks,
   goodNil,
+  handOrder,
+  playAdvice,
   isValidState,
   legalPlays,
   newGame,
@@ -220,6 +222,36 @@ describe('Strong card play', () => {
 
   it('leaves an opponent bidding nil stuck with the trick', () => {
     expect(pick(['QD AD 3D', '', '', ''], { bids: [3, 0, 3, 3], trick: trick(1, 'JD') })).toEqual(card('3D'));
+  });
+
+  it('keeps its high cards when it needs tricks but can’t win this one', () => {
+    expect(pick(['8D 4D', '', '', ''], { trick: trick(1, 'JD 2D 3D') })).toEqual(card('4D'));
+  });
+
+  it('gives a reason with each play', () => {
+    const why = (hands: string[], o: Partial<State>) => playAdvice(position(hands, o), 0).why;
+    expect(why(['3D', '', '', ''], {})).toBe('It’s the only card you can play.');
+    expect(why(['AH 5H 3D', '', '', ''], {})).toBe('Your team needs 6 more tricks, and nobody has a higher card in this suit.');
+    expect(why(['KH 5H 3D', 'AH AD', '', ''], {})).toMatch(/^Your team needs 6 more tricks, but nothing here is sure to win/);
+    expect(why(['AH 5H 3D', '', '', ''], { tricks: [3, 0, 3, 0] })).toMatch(/^Your team has made its bid, so lead low/);
+    expect(why(['QD 3H', '', '', ''], { bids: [0, 3, 3, 3] })).toMatch(/^You bid nil, so lead a low card/);
+    expect(why(['QD 8D', '', '', ''], { bids: [0, 3, 3, 3], trick: trick(3, '10D') })).toMatch(/^You bid nil: play your highest card that still loses/);
+    expect(why(['QD KD', '', '', ''], { bids: [0, 3, 3, 3], trick: trick(3, '10D') })).toMatch(/^You bid nil but every card you have wins/);
+    expect(why(['QD AD', '', '', ''], { bids: [3, 3, 0, 3], trick: trick(1, '5D JD 9D') })).toBe('North bid nil and is winning this trick: take it from them.');
+    expect(why(['3D 4D', '', '', ''], { bids: [3, 3, 0, 3], trick: trick(1, '5D JD 9D') })).toMatch(/^North bid nil .* can’t beat them/);
+    expect(why(['QD AD 3D', '', '', ''], { bids: [3, 0, 3, 3], trick: trick(1, 'JD') })).toMatch(/^West bid nil and is winning this trick: stay under/);
+    expect(why(['QD AD', '', '', ''], { trick: trick(1, '5D KD 9D') })).toBe('Your partner is winning this trick, so play your lowest card.');
+    expect(why(['QD KD', '', '', ''], { trick: trick(3, 'JD') })).toBe('Your team needs 6 more tricks: win it as cheaply as you can.');
+    expect(why(['4S 9S 3C', '', '', ''], { trick: trick(3, 'JD') })).toMatch(/trump it with your lowest spade that wins\.$/);
+    expect(why(['QD KD', '', '', ''], { trick: trick(3, '2D') })).toMatch(/^Your team needs/);
+    expect(why(['QD KD', '', '', ''], { tricks: [3, 0, 3, 0], trick: trick(3, '2D') })).toBe('Every card you have wins this trick: play your lowest.');
+    expect(why(['8D 4D', '', '', ''], { trick: trick(1, 'JD 2D 3D') })).toBe('You can’t win this trick, so play your lowest card.');
+    expect(why(['8D 4D', '', '', ''], { tricks: [3, 0, 3, 0], trick: trick(1, 'JD 2D 3D') })).toMatch(/^Your team has made its bid: get rid of your highest card/);
+    expect(why(['8D 4D', '', '', ''], { tricks: [3, 0, 3, 0], trick: trick(2, 'JD 2D') })).toMatch(/^Your team has made its bid, so stay under/);
+  });
+
+  it('shows spades, the trump suit, at the right of your hand', () => {
+    expect(handOrder(cards('AS 2H 3C KD 2S 10H'))).toEqual(cards('KD 3C 2H 10H 2S AS'));
   });
 
   it('sheds a high loser when the bid is made', () => {

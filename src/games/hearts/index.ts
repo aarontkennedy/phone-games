@@ -1,4 +1,5 @@
 import { cardId, cardName, sameCard, type Card } from '../../core/cards';
+import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
 import { RECENT_HTML, recentMoves } from '../../core/recent';
 import { SEATS, SEAT_NAMES, nextSeat, trickText, trickWinner, type Seat } from '../../core/tricks';
@@ -13,8 +14,10 @@ import {
   newGame,
   nextRound,
   passCards,
+  passAdvice,
   passDirection,
   play,
+  playAdvice,
   winners,
   type Level,
   type State,
@@ -69,11 +72,15 @@ export function mount(container: HTMLElement): () => void {
   const passBtn = container.querySelector<HTMLButtonElement>('[data-pass]')!;
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
   const recent = recentMoves(container, 'hearts');
+  const controlsEl = container.querySelector<HTMLElement>('.controls')!;
+  /** Hint for passing and card play: what Strong would do, and why. Not scored. */
+  const coaching = coach('hearts');
 
   function update(next: State | null) {
     if (!next) return;
     if (fresh(next) && !fresh(state)) recent.clear();
     else recent.add(moveText(state, next));
+    if (next.turn !== state.turn || next.trick.length !== state.trick.length || next.phase !== state.phase) coaching.asked = false;
     state = next;
     save(STATE_KEY, state);
     render();
@@ -110,8 +117,24 @@ export function mount(container: HTMLElement): () => void {
       playable: state.phase === 'passing' ? 'all' : myTurn() ? legalPlays(state, 0) : [],
       picked,
       received: state.received,
+      marked: { hint: coaching.asked ? hinted() : [] },
     });
     return seats + hand;
+  }
+
+  const passing = () => state.phase === 'passing';
+
+  /** The cards Hint outlines: the 3 to pass, or the one to play. */
+  function hinted(): Card[] {
+    if (passing()) return passAdvice(state, 0);
+    return myTurn() ? [playAdvice(state, 0).card] : [];
+  }
+
+  /** The tip for the decision in front of you, or null when there's none. */
+  function tipText(): string | null {
+    if (passing()) return 'Best: pass the <b>outlined cards</b>: the queen of spades, the ace and king of spades without low spades to guard them, and high cards in short suits.';
+    if (myTurn()) return `Best: play the <b>outlined card</b>. ${playAdvice(state, 0).why}`;
+    return null;
   }
 
   function statusText(): string {
@@ -155,6 +178,9 @@ export function mount(container: HTMLElement): () => void {
     passBtn.disabled = picked.length !== 3;
     if (state.phase === 'passing') passBtn.textContent = `Pass to ${PASS_TO[passDirection(state) as keyof typeof PASS_TO]}`;
     statusEl.textContent = statusText();
+    controlsEl.querySelector('.coach')?.remove();
+    const tip = tipText();
+    if (tip) controlsEl.insertAdjacentHTML('afterbegin', coaching.html(coaching.asked ? tip : ''));
 
     if (state.phase === 'roundOver') showOverlay(boardEl, 'Round over', [['Next round', () => update(nextRound(state))]]);
     else if (state.phase === 'gameOver') {
@@ -178,6 +204,11 @@ export function mount(container: HTMLElement): () => void {
     } else {
       update(play(state, 0, c));
     }
+  });
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
+    render();
   });
   passBtn.addEventListener('click', () => {
     const next = passCards(state, picked);

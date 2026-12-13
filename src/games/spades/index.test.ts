@@ -28,6 +28,26 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 
+describe('Spades hints', () => {
+  it('outlines a good card to play, with the reason, and only on your turn to play', () => {
+    const { $, $$ } = setup(position(['AH 5H 3D', '2D 3C', 'KD 4C', 'AD 6C'], { turn: 0 }));
+    $('[data-hint]').click();
+    expect($('[data-tip]').textContent).toBe('Best: play the outlined card. Your team needs 6 more tricks, and nobody has a higher card in this suit.');
+    expect($$('.card.hint').map((c) => c.dataset.card)).toEqual(['AH']);
+    $('[data-hand][data-card="3D"]').click();
+    expect($('[data-hint]')).toBeNull();
+    expect($('[data-tip]')).toBeNull();
+    // Not while bidding.
+    document.body.replaceChildren();
+    expect(setup(bidding()).$('[data-hint]')).toBeNull();
+  });
+
+  it('shows spades, the trump suit, at the right of your hand', () => {
+    const { $$ } = setup(position(['AS 2H 3C KD', '2D 3D', '4D 5D', '6D 7D'], { turn: 1 }));
+    expect($$('[data-hand]').map((c) => c.dataset.card)).toEqual(['KD', '3C', '2H', 'AS']);
+  });
+});
+
 describe('Spades recent moves', () => {
   const recent = (c: HTMLElement) => [...c.querySelectorAll('[data-recent] li')].map((li) => li.textContent);
 

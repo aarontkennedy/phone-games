@@ -139,6 +139,7 @@ export const games: GameMeta[] = [
         'You can’t start a trick with a heart until someone has played a heart. And nobody can play points on the very first trick.',
         'Win <b>all</b> the hearts and the queen of spades and you <b>shoot the moon</b>: you get 0 and everyone else gets 26.',
         'Cards you can play right now sit a little higher. Tap one to play it.',
+        '<b>Hint</b> outlines the 3 cards to pass, or a good card to play, and says why. It follows rules of thumb, not a sure thing.',
       ],
       tips: [
         `<b>Easy</b> computer players play almost at random. <b>Strong</b> ones dodge points and remember what’s been played. Change it any time with ${SETTINGS} at the top.`,
@@ -167,7 +168,8 @@ export const games: GameMeta[] = [
         'The highest spade wins the trick. If no spade was played, the highest card of the suit that was led wins. Aces are high.',
         'Make your team’s bid and score 10 points per trick bid, plus 1 for each extra trick. Fall short and lose 10 points per trick bid.',
         'Extra tricks are called <b>bags</b>. Every 10 bags your team collects costs 100 points, so don’t win too many!',
-        'Each seat shows its bid and how many tricks it has won so far. Cards you can play right now sit a little higher.',
+        'Each seat shows its bid and how many tricks it has won so far. Cards you can play right now sit a little higher. Your spades sit together at the right.',
+        'When it’s your turn to play, <b>Hint</b> outlines a good card and says why. It follows rules of thumb (win the tricks your team still needs as cheaply as you can, let a winning partner have the trick, stay under once your bid is made), not a sure thing.',
       ],
       tips: [
         `<b>Easy</b> computer players bid loosely and play at random. <b>Strong</b> ones bid carefully, help their partner and avoid bags. Change it any time with ${SETTINGS} at the top.`,
