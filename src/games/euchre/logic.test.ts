@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../core/random';
 import type { Seat } from '../../core/tricks';
+import type { Suit } from '../../core/cards';
 import {
   applyBid,
   callTrump,
   chooseBid,
   chooseCard,
+  handOrder,
+  playAdvice,
   chooseDiscard,
   collect,
   discard,
@@ -250,8 +253,39 @@ describe('computer players', () => {
     expect(pick(['QH 9H', '', '', ''], { maker: 1 })).toEqual(card('9H'));
   });
 
+  it('Strong leads its highest trump as a maker with two or more, but not as a defender', () => {
+    expect(pick(['AH 9H AS', '', '', ''], {})).toEqual(card('AH'));
+    expect(pick(['JD 9H 9C', '', '', ''], {})).toEqual(card('JD')); // the left bower is trump
+    expect(pick(['AH 9H AS', '', '', ''], { maker: 1 })).toEqual(card('AS'));
+  });
+
   it('Strong lets a winning partner have the trick', () => {
     expect(pick(['KS 9S', '', '', ''], { trick: trick(1, '10S AS JS') })).toEqual(card('9S'));
+    // Never trumps its partner's ace, even when it could.
+    expect(pick(['9H 10C', '', '', ''], { trick: trick(2, 'AS 9S') })).toEqual(card('10C'));
+  });
+
+  it('gives a reason with each play', () => {
+    const why = (hands: string[], o: Partial<State>) => playAdvice(position(hands, o), 0).why;
+    expect(why(['JH AS 9C', '', '', ''], {})).toMatch(/^Your team picked trump/);
+    expect(why(['JH AS 9C', '', '', ''], { maker: 1 })).toMatch(/^An ace in another suit/);
+    expect(why(['QS 9C KH', '', '', ''], {})).toMatch(/^Lead a low card/);
+    expect(why(['QH 9H', '', '', ''], { maker: 1 })).toBe('You only have trump: lead the lowest.');
+    expect(why(['9S', '', '', ''], { trick: trick(3, 'QS') })).toBe('It’s the only card you can play.');
+    expect(why(['KS 9S', '', '', ''], { trick: trick(1, '10S AS JS') })).toMatch(/^Your partner is winning/);
+    expect(why(['KS AS', '', '', ''], { trick: trick(3, 'QS') })).toBe('Win the trick as cheaply as you can.');
+    expect(why(['9H AH 10C', '', '', ''], { trick: trick(3, 'QS') })).toMatch(/^You can’t follow suit, so trump it/);
+    expect(why(['9S 10S', '', '', ''], { trick: trick(3, 'AS') })).toMatch(/^You can’t win this trick/);
+  });
+
+  it('shows trump together at the right once it’s picked, the left bower with it', () => {
+    const ids = (hand: string, trump: Suit | null) => handOrder(cards(hand), trump).map((c) => `${c.rank}${c.suit}`);
+    // Hearts trump: spades, diamonds, clubs, then hearts, the jack of diamonds just under the jack of hearts.
+    expect(ids('JD JH 9H AS 10C KD', 'H')).toEqual(['1S', '13D', '10C', '9H', '11D', '11H']);
+    // Spades trump: hearts, clubs, diamonds, then spades and the jack of clubs.
+    expect(ids('JC AS 9H 9D QC', 'S')).toEqual(['9H', '12C', '9D', '1S', '11C']);
+    // Before trump: the usual order.
+    expect(ids('JD JH 9C', null)).toEqual(['9C', '11D', '11H']);
   });
 
   it('Strong wins as cheaply as it can, trumping when void', () => {

@@ -1,5 +1,5 @@
 import { cardFace, suitSvg } from '../../core/card-view';
-import { SUITS, cardId, cardName, suitName, type Suit } from '../../core/cards';
+import { SUITS, cardId, cardName, suitName, type Card, type Suit } from '../../core/cards';
 import { RECENT_HTML, recentMoves } from '../../core/recent';
 import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
@@ -17,6 +17,7 @@ import {
   chooseDiscard,
   collect,
   discard,
+  handOrder,
   isValidState,
   legalPlays,
   newGame,
@@ -24,6 +25,7 @@ import {
   orderUp,
   pass,
   play,
+  playAdvice,
   playersIn,
   sameBid,
   sittingOut,
@@ -109,7 +111,8 @@ export function mount(container: HTMLElement): () => void {
       recent.clear();
       missed = null;
     } else recent.add(moveText(state, next));
-    if (next.phase !== state.phase || next.turn !== state.turn) coaching.asked = false;
+    // A new decision: after you lead the next trick, the turn can come straight back to you.
+    if (next.phase !== state.phase || next.turn !== state.turn || next.trick.length !== state.trick.length) coaching.asked = false;
     state = next;
     alone = false;
     save(STATE_KEY, state);
@@ -170,6 +173,7 @@ export function mount(container: HTMLElement): () => void {
   }
 
   const myDiscard = () => state.phase === 'discard' && state.dealer === 0;
+  const myPlay = () => state.phase === 'playing' && state.turn === 0 && !trickDone();
 
   /** "Your hand counts about 8.3 with hearts as trump: 7 or more is worth calling." */
   function countText(a: BidAdvice): string {
@@ -193,6 +197,7 @@ export function mount(container: HTMLElement): () => void {
       return `Best: <b>${bidWords(a.bid)}</b>. ${countText(a)}`;
     }
     if (myDiscard()) return 'Best: put back the <b>outlined card</b>, keeping trump and aces and emptying a short suit if you can.';
+    if (myPlay()) return `Best: play the <b>outlined card</b>. ${playAdvice(state, 0).why}`;
     return null;
   }
 
@@ -248,6 +253,12 @@ export function mount(container: HTMLElement): () => void {
     return state.trick.length ? 'Your turn. Follow suit if you can.' : 'Your turn to lead.';
   }
 
+  /** The card Hint outlines: the one to put back, or to play. */
+  function hinted(): Card[] {
+    if (myDiscard()) return [chooseDiscard(state)];
+    return myPlay() ? [playAdvice(state, 0).card] : [];
+  }
+
   function render() {
     const playable =
       state.phase === 'discard' && state.dealer === 0
@@ -261,7 +272,7 @@ export function mount(container: HTMLElement): () => void {
         card: state.trick.find((p) => p.seat === seat)?.card,
         turn: (bidding() || (state.phase === 'playing' && !trickDone())) && state.turn === seat,
       }))}
-      ${handHtml(state.hands[0], { playable, marked: { hint: myDiscard() && coaching.asked ? [chooseDiscard(state)] : [] } })}`;
+      ${handHtml(handOrder(state.hands[0], state.trump), { playable, keepOrder: true, marked: { hint: coaching.asked ? hinted() : [] } })}`;
     usEl.textContent = String(state.scores[0]);
     themEl.textContent = String(state.scores[1]);
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));

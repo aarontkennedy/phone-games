@@ -280,7 +280,8 @@ a square) rather than teach a strategy.
   out the rest of the hand 600 times (seeded, so asking twice gives one answer) and compares
   the winning chance with the pot odds (bestBet in src/core/betting.ts, shared with
   Five-Card Draw, which draws by the book). Some are rules of thumb, said so in the rules:
-  Euchre counts the hand for trump (Strong's count), Yacht weighs each box against what it
+  Euchre counts the hand for trump (Strong's count) and hints card play by Strong's rules of
+  thumb (not scored, since good players differ), Yacht weighs each box against what it
   usually scores, looking ahead over the rolls left. Shut the Box is exact, from a table
   of every set of open tiles. Pig is exact too: the best play to win for every score,
   worked out by scripts/make-pig.mjs (Neller and Presser's method) into policy.ts. Craps and Baccarat rank bets by the house's share (Baccarat's

@@ -196,7 +196,9 @@ export const games: GameMeta[] = [
         'Each trick, play the same suit as the first card if you can (remember that the second jack counts as trump). The highest trump wins, or the highest card of the suit led if there’s no trump.',
         'The team that picked trump scores <b>1 point</b> for 3 or 4 tricks, <b>2</b> for all 5, or <b>4</b> for all 5 alone. If they win fewer than 3, they’re <b>euchred</b> and the other team scores 2.',
         'The strip above the seats shows the turned-up card, then the trump suit and who picked it.',
-        '<b>Right</b> is how often your bid (and what you put back as dealer) matched the best one. After one that wasn’t, the line under the table says what was. Choices you make after tapping <b>Hint</b> don’t count.',
+        'Once trump is picked, your trump cards (the second jack too) move together to the right of your hand, highest at the end.',
+        '<b>Hint</b> gives the best bid, the card to put back, or a good card to play, with the reason. Card play follows rules of thumb (lead trump if your team picked it, lead aces, let a winning partner have the trick, win cheaply), not a sure thing.',
+        '<b>Right</b> is how often your bid (and what you put back as dealer) matched the best one. After one that wasn’t, the line under the table says what was. Choices you make after tapping <b>Hint</b> don’t count, and neither do the cards you play.',
       ],
       tips: [
         `<b>Easy</b> computer players pick trump loosely and play at random. <b>Strong</b> ones weigh their hands and play as a team. Change it any time with ${SETTINGS} at the top.`,

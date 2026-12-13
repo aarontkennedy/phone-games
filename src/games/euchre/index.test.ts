@@ -275,6 +275,21 @@ describe('Euchre hints', () => {
     expect(stuck.$('[data-tip]').textContent).toMatch(/^Best: call (spades|diamonds|clubs)\. Your hand counts about/);
   });
 
+  it('outlines a good card to play, with the reason, without scoring it', () => {
+    const { $, $$ } = setup(position(['JH AS 9C', 'QH 9D', 'KH 10D', 'AH QD'], {}, '9H 10S QS KS'));
+    expect($('[data-accuracy]').textContent).toBe('–');
+    $('[data-hint]').click();
+    expect($('[data-tip]').textContent).toBe('Best: play the outlined card. Your team picked trump, so lead your highest trump to draw out theirs.');
+    expect($$('.card.hint').map((c) => c.dataset.card)).toEqual(['JH']);
+    $('[data-hand][data-card="9C"]').click();
+    expect($('[data-accuracy]').textContent).toBe('–');
+  });
+
+  it('shows your trump together at the right', () => {
+    const { $$ } = setup(position(['JD JH 9H AS 10C', 'QH 9D', 'KH 10D', 'AH QD'], {}, '9S 10S QS KS'));
+    expect($$('[data-hand]').map((c) => c.dataset.card)).toEqual(['AS', '10C', '9H', 'JD', 'JH']);
+  });
+
   it('outlines the card to put back when you pick up, and scores it', () => {
     const picking = () =>
       position(['JH JD AH KC 9C 9H', '10H QH 9D 10D 10C', 'KH AD KD QD JC', 'AS JS 9S AC QC'], { phase: 'discard', dealer: 0, turn: 0, maker: 1, turned: card('9H') }, '10S QS KS');

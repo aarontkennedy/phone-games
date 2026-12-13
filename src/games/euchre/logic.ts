@@ -8,7 +8,7 @@
 // Pure functions: every action returns a new State, or null if it isn't allowed.
 import { SUITS, isCard, newDeck, sameCard, type Card, type Suit } from '../../core/cards';
 import { randomInt, shuffle, type Rng } from '../../core/random';
-import { SEATS, nextSeat, type Play, type Seat } from '../../core/tricks';
+import { SEATS, nextSeat, sortHand, type Play, type Seat } from '../../core/tricks';
 
 export type Level = 'easy' | 'strong';
 export type Phase = 'bidding1' | 'bidding2' | 'discard' | 'playing' | 'handOver' | 'gameOver';
@@ -300,20 +300,36 @@ export function chooseDiscard(s: State): Card {
   )[0];
 }
 
-/** Easy plays any legal card. Strong pulls trump with the bowers, cashes aces, and doesn't overtake its partner. */
-export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
+/** The best card to play by Strong's rules of thumb, and why (Hint, and Strong's own play). */
+export interface PlayAdvice {
+  card: Card;
+  why: string;
+}
+
+/**
+ * Strong's play. Leading: as a maker, the right bower or (with two or more trump) the
+ * highest trump, to draw out the others'; otherwise an off-suit ace, then the lowest side
+ * card. Following: let a partner who is winning with an ace or a high trump (or who can't
+ * be beaten, playing last) have the trick; otherwise win as cheaply as possible, or throw
+ * the lowest card.
+ */
+export function playAdvice(s: State, seat: Seat): PlayAdvice {
   const legal = legalPlays(s, seat);
-  if (s.level === 'easy' || legal.length === 1) return legal[randomInt(legal.length, rng)];
   const trump = s.trump!;
-  const makers = teamOf(s.maker!) === teamOf(seat);
+  const isTrump = (c: Card) => suitOf(c, trump) === trump;
+  if (legal.length === 1) return { card: legal[0], why: 'It’s the only card you can play.' };
 
   if (!s.trick.length) {
-    const right = legal.find((c) => isRightBower(c, trump));
-    if (makers && right) return right;
-    const aces = legal.filter((c) => c.rank === 1 && suitOf(c, trump) !== trump);
-    if (aces.length) return aces[0];
-    const side = legal.filter((c) => suitOf(c, trump) !== trump);
-    return side.length ? [...side].sort((a, b) => high(a) - high(b))[0] : byPower(legal, trump, trump)[0];
+    const trumps = byPower(legal.filter(isTrump), trump, trump);
+    const top = trumps.at(-1);
+    if (top && teamOf(s.maker!) === teamOf(seat) && (isRightBower(top, trump) || trumps.length >= 2))
+      return { card: top, why: 'Your team picked trump, so lead your highest trump to draw out theirs.' };
+    const ace = legal.find((c) => c.rank === 1 && !isTrump(c));
+    if (ace) return { card: ace, why: 'An ace in another suit is likely to win before anyone runs out of it.' };
+    const side = legal.filter((c) => !isTrump(c));
+    if (side.length)
+      return { card: [...side].sort((a, b) => high(a) - high(b))[0], why: 'Lead a low card in another suit and keep your trump to win tricks later.' };
+    return { card: trumps[0], why: 'You only have trump: lead the lowest.' };
   }
 
   const led = suitOf(s.trick[0].card, trump);
@@ -322,11 +338,39 @@ export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
   const winners = byPower(legal.filter((c) => power(c, trump, led) > top), trump, led);
   const lowest = byPower(legal, trump, led)[0];
   const last = s.trick.length === playersIn(s) - 1;
-  const partnerWinning = best.seat === partnerOf(seat);
+  // Partner has it: last to play, or with the ace of the suit led, or the ace of trump or better.
+  if (best.seat === partnerOf(seat) && (last || top === 14 || top >= 114))
+    return { card: lowest, why: 'Your partner is winning this trick, so play your lowest card.' };
+  if (winners.length) {
+    const w = winners[0];
+    return {
+      card: w,
+      why: isTrump(w) && led !== trump ? 'You can’t follow suit, so trump it with your lowest trump that wins.' : 'Win the trick as cheaply as you can.',
+    };
+  }
+  return { card: lowest, why: 'You can’t win this trick, so play your lowest card.' };
+}
 
-  if (partnerWinning && (last || top >= 114)) return lowest; // partner has it: an ace or trump
-  if (winners.length) return winners[0]; // win as cheaply as possible
-  return lowest;
+/** Easy plays any legal card; Strong plays by playAdvice. */
+export function chooseCard(s: State, seat: Seat, rng: Rng = Math.random): Card {
+  if (s.level === 'easy') {
+    const legal = legalPlays(s, seat);
+    return legal[randomInt(legal.length, rng)];
+  }
+  return playAdvice(s, seat).card;
+}
+
+/**
+ * Your hand in the order to show it. Once trump is picked, all trump (the left bower too)
+ * goes at the right, lowest to highest, with the bowers on top; the other suits alternate in
+ * color before it. Before then, the usual order.
+ */
+export function handOrder(hand: Card[], trump: Suit | null): Card[] {
+  if (!trump) return sortHand(hand);
+  const other = (Object.keys(SAME_COLOR) as Suit[]).filter((x) => x !== trump && x !== SAME_COLOR[trump]);
+  const order: Suit[] = [other[0], SAME_COLOR[trump], other[1], trump];
+  const rank = (c: Card) => order.indexOf(suitOf(c, trump)) * 1000 + power(c, trump, suitOf(c, trump));
+  return [...hand].sort((a, b) => rank(a) - rank(b));
 }
 
 export function isValidState(s: unknown): s is State {
