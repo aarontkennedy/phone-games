@@ -59,11 +59,22 @@ export function pathFor(grid: string[], word: string): number[] | null {
   return walk([]);
 }
 
+/** Which letters a word uses, one bit per letter. */
+const lettersOf = (w: string): number => {
+  let m = 0;
+  for (let i = 0; i < w.length; i++) m |= 1 << (w.charCodeAt(i) - 97);
+  return m;
+};
+
+/** Every word with the letters it uses, so a grid quickly skips words it lacks a letter for. */
+let indexed: { w: string; m: number }[] | null = null;
+
 /** Every word in the grid, longest first. */
 export function allWords(grid: string[]): string[] {
-  const have = new Set(grid);
+  const have = lettersOf(grid.join(''));
   const out: string[] = [];
-  for (const w of dictionary()) if ([...w].every((ch) => have.has(ch)) && pathFor(grid, w)) out.push(w);
+  for (const { w, m } of (indexed ??= [...dictionary()].map((w) => ({ w, m: lettersOf(w) }))))
+    if ((m & ~have) === 0 && pathFor(grid, w)) out.push(w);
   return out.sort((a, b) => b.length - a.length || a.localeCompare(b));
 }
 
@@ -74,7 +85,7 @@ export function newRound(best = 0, rng: Rng = Math.random): State {
   }
 }
 
-/** Points by length: 3 or 4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 letters 11. */
+/** Points by length: 3 or 4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more 11. */
 export const points = (word: string): number => [0, 0, 0, 1, 1, 2, 3, 5, 11][Math.min(word.length, 8)];
 
 /** Whether cells form a path: each touching the one before, none used twice. */

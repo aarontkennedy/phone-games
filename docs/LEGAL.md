@@ -64,8 +64,9 @@ protected list. Add to that list when you learn of a new one.
 - The word games check words against **ENABLE** (public domain; credited in
   public/THIRD_PARTY_NOTICES.txt and on the About page, as its authors ask). Its authors
   also ask that apps not restrict copying the list itself: the notice says it stays in
-  the public domain. `scripts/make-words.mjs` builds our copy (3 to 8 letters, slurs and
-  vulgar words removed).
+  the public domain. `scripts/make-words.mjs` builds our copy (3 to 16 letters, slurs and
+  vulgar words removed). Newer everyday words it lacks are in src/core/words/extra.txt,
+  written for this app.
 - Don't use word-frequency or "common words" lists built from Wiktionary or similar
   sources: they're CC-BY-SA (share-alike). The everyday-word lists that pick puzzles
   (src/games/*/words.ts) are written for this app.

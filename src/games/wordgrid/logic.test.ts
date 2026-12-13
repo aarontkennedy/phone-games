@@ -53,6 +53,17 @@ describe('word grid', () => {
     expect([3, 4, 5, 6, 7, 8, 9].map((n) => points('x'.repeat(n)))).toEqual([1, 1, 2, 3, 5, 11, 11]);
   });
 
+  it('takes words longer than 8 letters, at the top score', () => {
+    // s o m e
+    // n i h t
+    // g x y z
+    const s = round('somenihtgxyzxyzq');
+    const cells = [0, 1, 2, 3, 7, 6, 5, 4, 8];
+    expect(whyNot(s, cells)).toBeNull();
+    expect(enter(s, cells)!.score).toBe(11);
+    expect(allWords(s.grid)).toContain('something');
+  });
+
   it('ends the round with Done, and lists what you missed', () => {
     const s = finish(enter(round(GRID), [0, 1, 2])!)!;
     expect(s.done).toBe(true);

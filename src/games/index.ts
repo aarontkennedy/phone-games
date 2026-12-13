@@ -980,7 +980,7 @@ export const games: GameMeta[] = [
       steps: [
         'Spell a word by tapping letters that touch: across, up and down, or diagonally. Each letter can be used once per word. Then tap <b>Enter</b>.',
         'Tap the last letter again to take it back, or <b>Clear</b> to start over. Tapping a letter that doesn’t touch starts a new word there.',
-        'Words need at least 3 letters. Points by length: 3 or 4 letters score 1, 5 letters 2, 6 letters 3, 7 letters 5, and 8 letters 11.',
+        'Words need at least 3 letters. Points by length: 3 or 4 letters score 1, 5 letters 2, 6 letters 3, 7 letters 5, and 8 or more letters 11.',
         'There’s no clock. Tap <b>Done</b> when you’ve found all you can: the line under the grid then shows some words you missed. Tap <b>New grid</b> to play again.',
         '<b>Best</b> is your highest score for one grid.',
       ],

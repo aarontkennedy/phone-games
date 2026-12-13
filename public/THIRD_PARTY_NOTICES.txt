@@ -39,6 +39,7 @@ any manner they see fit. [...] Game designers may feel free to incorporate the
 WORD.LST into their games. Please mention the source and credit us as
 originators of the list."
 
-This app keeps the list's words of 3 to 8 letters, minus slurs and vulgar
-words (scripts/make-words.mjs). The word list stays in the public domain: this
+This app keeps the list's words of 3 to 16 letters, minus slurs and vulgar
+words (scripts/make-words.mjs), and adds some newer everyday words of its own
+(src/core/words/extra.txt). The word list stays in the public domain: this
 app's license doesn't restrict copying or sharing it.

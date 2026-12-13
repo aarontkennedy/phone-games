@@ -4,13 +4,15 @@
 //   curl -L -o enable1.txt https://norvig.com/ngrams/enable1.txt
 //   node scripts/make-words.mjs enable1.txt
 //
-// It keeps words of 3 to 8 letters (the most any of our games use), and drops the
-// slurs, vulgar and sexual words in BLOCKED, so a game never offers or shows one.
-// Ordinary words that merely start the same way (cockpit, spice, hello) stay.
+// It keeps words of 3 to 16 letters (16 is the most a 4 by 4 Word Grid can spell), and
+// drops the slurs, vulgar and sexual words in BLOCKED, so a game never offers or shows one.
+// Ordinary words that merely start the same way (cockpit, spice, hello) stay, and so do
+// mild ones like damn and crap. Newer everyday words ENABLE lacks are in
+// src/core/words/extra.txt, written for this app.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 export const MIN = 3;
-export const MAX = 8;
+export const MAX = 16;
 
 /** Words never to offer or accept. Every form ENABLE lists is spelled out. */
 export const BLOCKED = new Set(
@@ -20,7 +22,6 @@ export const BLOCKED = new Set(
   bastard bastards bastardy slut sluts sluttier sluttish slutty whore whored whoredom whores whoreson
   dildo dildoe dildoes dildos porn porno pornos porns porny pornier porniest tits titty boobs boobies boobie
   piss pissed pisser pissers pisses pissing pissant pissants cock cocks dick dicks pussy cum
-  crap crapped crapper crappers crapping crappy damn damned damning damns damndest damneder damner damners
   turd turds orgasm orgasmic orgasms sodomy sodomies sodomist sodomite sodomize rape raped raper rapers rapes
   incest incests semen semens bugger buggered buggers buggery bollocks pimp pimped pimping pimps
   nigger niggers niggard niggards kike kikes spic spics spick spicks chink chinks chinky gook gooks gooky
