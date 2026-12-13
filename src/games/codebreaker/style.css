@@ -1,0 +1,162 @@
+/* Eight rows of four pegs, a guess per row, with the clue marks for each guess beside it.
+   Each peg is a colored disc with its number on it and a rim in the text color, so it
+   shows on the board in either theme and is never told apart by color alone. */
+.cb-board {
+  padding: var(--space-2) var(--space-3);
+  touch-action: manipulation;
+}
+
+.cb-rows {
+  display: grid;
+  gap: var(--space-1);
+  width: min(100%, 300px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.cb-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 40px;
+  gap: var(--space-2);
+  align-items: center;
+  justify-items: center;
+  min-height: 36px; /* a peg's height, so rows not reached yet keep their place */
+}
+
+.cb-peg {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Rows not reached yet: faint holes. */
+.cb-hole {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cell-empty);
+}
+
+/* The guess you're making: slots a full touch target tall. A filled one clears when tapped. */
+.cb-slot {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 2px dashed var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+button.cb-slot {
+  border: 0;
+  cursor: pointer;
+}
+
+.cb-slot.next {
+  border-color: var(--highlight);
+  border-style: solid;
+}
+
+/* Clue marks, two by two: a filled dot for right color, right place; a ring for right
+   color, wrong place; a faint spot for the rest. */
+.cb-clue {
+  display: grid;
+  grid-template-columns: repeat(2, 12px);
+  gap: var(--space-1);
+}
+
+.cb-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cell-empty);
+}
+
+.cb-mark.exact {
+  background: var(--text);
+}
+
+.cb-mark.near {
+  border: 2px solid var(--text);
+  background: transparent;
+}
+
+/* The colors, as keys: six to a row above the other buttons. */
+.cb-pad {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+  flex: 1 1 100%;
+}
+
+.cb-pad .btn {
+  display: grid;
+  place-items: center;
+  padding-inline: 0;
+  border-radius: var(--radius-sm);
+}
+
+.cb-erase svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .cb-pad {
+    gap: var(--space-1);
+  }
+
+  .cb-rows {
+    gap: 2px;
+  }
+}
+
+/* Peg colors, the same in both themes, as pieces are. Numbers are dark on the light colors
+   and white on the dark ones. */
+.cb-0 {
+  background: #d64541;
+  color: #ffffff;
+}
+
+.cb-1 {
+  background: #f39c32;
+  color: #2a1700;
+}
+
+.cb-2 {
+  background: #f4d03f;
+  color: #2a2200;
+}
+
+.cb-3 {
+  background: #1e8a4c;
+  color: #ffffff;
+}
+
+.cb-4 {
+  background: #2f6fd6;
+  color: #ffffff;
+}
+
+.cb-5 {
+  background: #8e44ad;
+  color: #ffffff;
+}

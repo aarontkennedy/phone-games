@@ -1,7 +1,7 @@
 import type { GameMeta } from '../core/game';
 import { BULB_ICON, ERASE_ICON, NEW_GAME, SETTINGS, inlineIcon } from '../core/icons';
 import { chartHtml as blackjackChart } from './blackjack/strategy';
-import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon } from './icons';
+import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon } from './icons';
 
 // Add new games here. Each one is code-split and only loaded when opened.
 // Titles must pass the naming rules in docs/LEGAL.md; icons must be flat SVG (docs/DESIGN.md).
@@ -380,6 +380,74 @@ export const games: GameMeta[] = [
       ],
     },
     load: () => import('./crosssums'),
+  },
+  {
+    id: 'codebreaker',
+    title: 'Code Breaker',
+    description: 'Crack a code of colored pegs',
+    icon: codeBreakerIcon,
+    category: 'puzzles',
+    howToPlay: {
+      goal: 'Find the hidden code of 4 colored pegs in 8 guesses or fewer.',
+      steps: [
+        'The code is 4 pegs in a row. Each peg is one of 6 colors, numbered 1 to 6. A color can be used more than once.',
+        `Tap colors to fill the 4 slots of your guess, then tap <b>Guess</b>. Tap a filled slot to empty it, or tap ${ERASE} to empty the last one.`,
+        'After each guess you get clue marks. A <b>filled dot</b> means a peg is the right color in the right place. A <b>ring</b> means a peg is a right color, but in the wrong place. The marks don’t say which pegs they mean.',
+        'Find the code to win. <b>Best</b> is the fewest guesses you’ve ever needed.',
+      ],
+      tips: [
+        'Stuck? Tap <b>Hint</b>: it says how many codes still fit your clues, and fills in the guess that narrows them down the most.',
+        'Two of one color and two of another is a strong first guess.',
+        'Use each clue: a guess with no marks at all rules out every color in it.',
+      ],
+    },
+    load: () => import('./codebreaker'),
+  },
+  {
+    id: 'lights',
+    title: 'Lights',
+    description: 'Switch every light off',
+    icon: lightsIcon,
+    category: 'puzzles',
+    howToPlay: {
+      goal: 'Turn every light off.',
+      steps: [
+        'Lights that are on are amber, with a round bulb in the middle. Lights that are off are dark.',
+        'Tap a light to switch it, and the lights just above, below, left and right of it, too. On turns off, and off turns on.',
+        '<b>Moves</b> counts your taps. <b>Fewest</b> is the smallest number of taps that solves this puzzle. Solve it in that many for a perfect game.',
+        'Every puzzle can be solved. <b>Undo</b> takes back a tap, and <b>Restart</b> starts this puzzle over.',
+      ],
+      tips: [
+        'Stuck? Tap <b>Hint</b>: it outlines a light on the shortest way to all off from where you are.',
+        'Tapping the same light twice puts everything back, so there’s never a reason to tap a light more than once.',
+        'Work down from the top: clear the top row, then for each light still on in a row, tap the light just below it. When only the bottom row is left, the pattern there tells you which top lights to tap first.',
+      ],
+    },
+    load: () => import('./lights'),
+  },
+  {
+    id: 'linkup',
+    title: 'Link Up',
+    description: 'Join the pairs, fill the grid',
+    icon: linkUpIcon,
+    category: 'puzzles',
+    howToPlay: {
+      goal: 'Join each pair of matching numbers with a line, so the lines fill every square.',
+      steps: [
+        'Each number appears twice. Join the two with a line through the squares, across and up and down (not diagonally).',
+        'Drag from a number to draw its line. Or tap a number, then tap the squares next to the end of its line, one at a time.',
+        'Lines can’t cross or branch, and can’t pass through another number. Drawing into another line cuts that line short. Going back over your own line rubs it out.',
+        'To change a line, drag or tap from its number to start it over, or from a square on it to carry on from there.',
+        'You win when every pair is joined and every square is filled. <b>Joined</b> counts the pairs done.',
+        `With ${SETTINGS} at the top, choose the size: <b>Small</b>, <b>Medium</b> or <b>Large</b>.`,
+      ],
+      tips: [
+        'Stuck? Tap <b>Hint</b> to draw one pair’s line for you. <b>Undo</b> takes back a line, and <b>Clear</b> rubs them all out.',
+        'Start with numbers in corners and along the edges: they have the fewest ways to go.',
+        'A square with only one way in and out has to be part of a line passing straight through.',
+      ],
+    },
+    load: () => import('./linkup'),
   },
   {
     id: 'numberplace',

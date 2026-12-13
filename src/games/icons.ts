@@ -369,6 +369,46 @@ export const crossSumsIcon = svg(
     .join('') + '<rect x="23" y="23" width="8" height="8" rx="1" fill="#ffd08a"/>',
 );
 
+/** A 3 by 3 grid of lights: a plus of them on (amber, with a bulb), the corners off. */
+export const lightsIcon = svg(
+  [0, 1, 2]
+    .flatMap((r) => [0, 1, 2].map((c) => {
+      const on = r === 1 || c === 1;
+      const x = 5 + c * 13.5;
+      const y = 5 + r * 13.5;
+      return `<rect x="${x}" y="${y}" width="11" height="11" rx="2" fill="${on ? '#f5b841' : '#46524d'}"/>` +
+        (on ? `<circle cx="${x + 5.5}" cy="${y + 5.5}" r="2.2" fill="#6b4300"/>` : '');
+    }))
+    .join(''),
+);
+
+/** Two rows of four colored pegs, each with clue marks: a dot and a ring beside them. */
+export const codeBreakerIcon = svg(
+  [
+    [['#d64541', '#f4d03f', '#2f6fd6', '#1e8a4c'], 14],
+    [['#f39c32', '#f4d03f', '#2f6fd6', '#8e44ad'], 32],
+  ]
+    .map(([colors, y]) =>
+      (colors as string[]).map((fill, i) => `<circle cx="${6 + i * 9}" cy="${y}" r="3.8" fill="${fill}" stroke="#23202e" stroke-width="1"/>`).join('') +
+      `<circle cx="42" cy="${(y as number) - 3}" r="2" fill="#23202e"/><circle cx="42" cy="${(y as number) + 3}" r="1.6" fill="none" stroke="#23202e" stroke-width="1"/>`)
+    .join(''),
+);
+
+/** Two lines bending across a grid, each joining a pair of numbered discs. */
+export const linkUpIcon = svg(
+  '<rect x="3" y="3" width="42" height="42" rx="5" fill="#dce5e1"/>' +
+    '<path d="M11 11H37V24" fill="none" stroke="#d64541" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M11 24V37H37" fill="none" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    [
+      [11, 11, '#d64541'],
+      [37, 24, '#d64541'],
+      [11, 24, '#2f6fd6'],
+      [37, 37, '#2f6fd6'],
+    ]
+      .map(([x, y, fill]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}" stroke="#23202e" stroke-width="1.5"/>`)
+      .join(''),
+);
+
 /** A die showing 1 beside a stack of chips: roll on, or bank. */
 export const pigIcon = svg(
   '<rect x="4" y="10" width="24" height="24" rx="5" fill="#ffffff" stroke="#23202e" stroke-width="2"/><circle cx="16" cy="22" r="3" fill="#ef5f58"/>' +

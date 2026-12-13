@@ -390,6 +390,50 @@ test('Cross Sums: fill a square, and hint another', async ({ page }) => {
   await expectGoodLayout(page);
 });
 
+test('Lights: a tap switches lights, and Hint outlines one to tap', async ({ page }) => {
+  await page.goto('./#/lights');
+  await expectGoodLayout(page);
+  const lit = () => page.locator('.lt-light.on').count();
+  const before = await lit();
+  await page.locator('[data-cell="12"]').click();
+  await expect(page.locator('[data-moves]')).toHaveText('1');
+  expect(await lit()).not.toBe(before);
+  await page.locator('[data-hint]').click();
+  await expect(page.locator('.lt-light.hint')).toHaveCount(1);
+  await expectGoodLayout(page);
+});
+
+test('Code Breaker: fill a guess, get clue marks, and Hint fills the next', async ({ page }) => {
+  await page.goto('./#/codebreaker');
+  await expectGoodLayout(page);
+  for (const c of [0, 1, 2, 3]) await page.locator(`[data-color="${c}"]`).click();
+  await page.locator('[data-guess]').click();
+  await expect(page.locator('[data-count]')).toHaveText('2/8');
+  await expect(status(page)).toHaveText(/guesses left\.$|^You found the code/);
+  await page.locator('[data-hint]').click();
+  await expect(page.locator('.cb-row.current .cb-peg')).toHaveCount(4);
+  await expectGoodLayout(page);
+});
+
+test('Link Up: drag a line from a number, and Hint draws one', async ({ page }) => {
+  await page.goto('./#/linkup');
+  await expectGoodLayout(page);
+  // Drag from number 1 to a square beside it.
+  const start = page.locator('.nl-end').first().locator('..');
+  const from = (await start.boundingBox())!;
+  const id = Number(await start.getAttribute('data-cell'));
+  const next = page.locator(`[data-cell="${id % 5 < 4 ? id + 1 : id - 1}"]`);
+  const to = (await next.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await page.locator('[data-hint]').click();
+  await expect(status(page)).toHaveText(/^Hint: drew the line for \d\.$/);
+  await expect(page.locator('.nl-line').first()).toBeVisible();
+  await expectGoodLayout(page);
+});
+
 test('Pig: roll, hold, and the computer takes its turn', async ({ page }) => {
   await page.goto('./#/pig');
   await expectGoodLayout(page);

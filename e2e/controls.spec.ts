@@ -8,6 +8,7 @@ const GAMES = [
   'euchre', 'fourinarow', 'freecells', 'gin', 'gofish', 'hangman', 'hearts', 'holdem', 'hotdice', 'mancala', 'minesweeper',
   'numberplace', 'paigow', 'reversi', 'roulette', 'rummy', 'solitaire', 'spades', 'spider', 'tictactoe', 'videopoker', 'yacht',
   'pyramid', 'baccarat', 'shutbox', 'anagrams', 'wordsearch', 'ladder', 'wordgrid', 'pegs', 'crosssums', 'pig', 'liarsdice',
+  'codebreaker', 'lights', 'linkup',
 ];
 
 test.beforeEach(async ({ page }) => {

@@ -28,6 +28,11 @@ const PROTECTED_NAMES = [
   'yatz',
   'kalah',
   'kakuro', // Nikoli's name for cross sums
+  'numberlink', // Nikoli's name for Link Up's kind of puzzle
+  'number link',
+  'flow free',
+  'lights out', // Tiger Electronics' game: ours is Lights
+  'mastermind', // Invicta's game: ours is Code Breaker
   // Proprietary casino table games: don't build them under these names.
   'three card poker',
   'let it ride',
@@ -105,5 +110,7 @@ describe('game registry', () => {
     expect(document.querySelector('.confirm')).toBeNull();
     unmount();
     expect(container.children).toHaveLength(0);
-  });
+    // Some games build their first puzzle as they open (Cross Sums takes a moment), and the
+    // full test run keeps every core busy, so allow well past the 5 seconds this usually takes.
+  }, 30_000);
 });

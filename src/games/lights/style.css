@@ -1,0 +1,64 @@
+/* A 5 by 5 grid of square lights. A light that's on is amber with a round bulb in it, so
+   it's told apart by shape as well as color; one that's off is a plain dark square, with
+   a solid edge that shows against the board in either theme. */
+.lt-board {
+  padding: var(--space-3);
+  touch-action: manipulation;
+}
+
+.lt-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, 360px);
+  margin: 0 auto;
+}
+
+.lt-light {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: var(--tap);
+  padding: 0;
+  border: 2px solid var(--lt-edge);
+  border-radius: var(--radius-sm);
+  background: var(--lt-off);
+  cursor: pointer;
+  transition: background-color var(--dur) ease;
+}
+
+.lt-light.on {
+  border-color: var(--lt-on);
+  background: var(--lt-on);
+}
+
+/* The bulb: a solid disc in the middle of a light that's on. */
+.lt-light.on::after {
+  content: '';
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lt-bulb);
+}
+
+/* Hint's light: a dashed outline. */
+.lt-light.hint {
+  outline: 3px dashed var(--highlight);
+  outline-offset: 2px;
+}
+
+.lt {
+  --lt-on: #f5b841;
+  --lt-bulb: #6b4300;
+  --lt-off: #46524d;
+  --lt-edge: #46524d;
+}
+
+@media (prefers-color-scheme: dark) {
+  .lt {
+    --lt-on: #f2b24a;
+    --lt-bulb: #4a2c00;
+    --lt-off: #2c3a35;
+    --lt-edge: #6e8078;
+  }
+}

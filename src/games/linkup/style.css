@@ -1,0 +1,125 @@
+/* A square grid of squares, with each pair's line drawn over it in the pair's color and
+   the numbers on top. Lines and number discs have a rim in the text color, so they show on
+   the board in either theme, and every number is written on its disc, so pairs are never
+   told apart by color alone. The grid's gap lets the board show through as grid lines. */
+.nl-board {
+  padding: var(--space-3);
+  touch-action: none; /* drawing by dragging, so the page mustn't scroll */
+}
+
+.nl-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 400px);
+  margin: 0 auto;
+}
+
+.nl-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* The end of the line being drawn: the next square you tap carries it on. */
+.nl-cell.tail {
+  outline: 3px solid var(--highlight);
+  outline-offset: -3px;
+}
+
+.nl-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.nl-lines polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nl-rim {
+  stroke: var(--text);
+  stroke-width: 0.4;
+}
+
+.nl-line {
+  stroke-width: 0.3;
+}
+
+/* The numbers: a disc with the number on it, above the lines. */
+.nl-end {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 78%;
+  aspect-ratio: 1;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Pair colors, the same in both themes. Numbers are dark on the light colors and white on
+   the dark ones; a line takes its pair's color as its stroke. */
+.nl-0 {
+  background: #d64541;
+  color: #ffffff;
+  stroke: #d64541;
+}
+
+.nl-1 {
+  background: #2f6fd6;
+  color: #ffffff;
+  stroke: #2f6fd6;
+}
+
+.nl-2 {
+  background: #f4d03f;
+  color: #2a2200;
+  stroke: #f4d03f;
+}
+
+.nl-3 {
+  background: #1e8a4c;
+  color: #ffffff;
+  stroke: #1e8a4c;
+}
+
+.nl-4 {
+  background: #f39c32;
+  color: #2a1700;
+  stroke: #f39c32;
+}
+
+.nl-5 {
+  background: #8e44ad;
+  color: #ffffff;
+  stroke: #8e44ad;
+}
+
+.nl-6 {
+  background: #4fc3d9;
+  color: #062a33;
+  stroke: #4fc3d9;
+}
+
+.nl-7 {
+  background: #e0609e;
+  color: #2b0617;
+  stroke: #e0609e;
+}
