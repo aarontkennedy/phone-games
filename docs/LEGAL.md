@@ -34,6 +34,9 @@ protected list. Add to that list when you learn of a new one.
 | Numberlink (Nikoli), Flow Free | Link Up | Numberlink and Number Link (Nikoli's name), Flow and Flow Free |
 | Lights Out | Lights | Lights Out (Tiger Electronics' toy) |
 | Mastermind | Code Breaker (our own colors, numbers and clue marks) | Mastermind, and its board and peg look |
+| Wordle | Five Letters (our own colors, marks, words and layout; the guessing game itself, like the TV show Lingo before it, is a genre) | Wordle, and its green and yellow tiles |
+| Ghost (a word game) | Word Chain | |
+| Codeword | Codeword (a generic puzzle name) | |
 | Boggle | Word Grid (our own letter frequencies and rules wording) | Boggle, and its letter cubes |
 | Word ladder (Lewis Carroll's "Doublets") | Word Ladder | |
 | UNO | Don't build one; Crazy Eights covers it | UNO, and its card design |

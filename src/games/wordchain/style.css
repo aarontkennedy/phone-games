@@ -1,0 +1,68 @@
+/* The chain of letters as a row of tiles that wraps; the letter that ended a round is
+   outlined. Below it, a keyboard. */
+.wc-board {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  padding: var(--space-4);
+}
+
+.wc-chain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.wc-tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.wc-tile.empty {
+  border: 2px dashed var(--muted);
+  background: transparent;
+}
+
+.wc-tile.last {
+  outline: 3px solid var(--highlight);
+  outline-offset: -3px;
+}
+
+/* The keyboard, as in Five Letters. */
+.controls > .wc-keys {
+  flex-basis: 100%;
+}
+
+.wc-keys {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wc-keyrow {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.wc-key {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.wc-key.wc-word {
+  flex-grow: 2;
+}
+
+.wc-next {
+  width: 100%;
+}

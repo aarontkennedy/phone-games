@@ -1,0 +1,113 @@
+/* A 7 by 7 grid: black squares, and white ones showing a number, or the letter you've put
+   on it in bold. Picking a square shades every square with the same number. Below it, a
+   keyboard; letters already on a number are dim. */
+.cw-board {
+  padding: var(--space-2);
+  touch-action: manipulation;
+}
+
+.cw-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 280px); /* squares a full 38px tap target */
+  margin: 0 auto;
+}
+
+.cw-block {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--cw-block);
+}
+
+.cw-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cw-cell.filled {
+  color: var(--cw-mine);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.cw-cell.given {
+  color: var(--text);
+}
+
+.cw-cell.same {
+  background: var(--cw-same);
+}
+
+.cw-cell.picked {
+  outline: 3px solid var(--highlight);
+  outline-offset: -3px;
+}
+
+/* The keyboard, as in Five Letters. */
+.controls > .cw-keys {
+  flex-basis: 100%;
+}
+
+.cw-keys {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.cw-keyrow {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.cw-key {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.cw-key.cw-word {
+  flex-grow: 2;
+}
+
+.cw-key.used {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.cw-key svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cw {
+  --cw-block: #2b3531;
+  --cw-mine: #4a3fc0;
+  --cw-same: #dbe8e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cw {
+    --cw-block: #6e8078; /* black squares go grey, to stand apart from the dark squares */
+    --cw-mine: #b3acff;
+    --cw-same: #2d3d36;
+  }
+}

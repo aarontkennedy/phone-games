@@ -409,6 +409,49 @@ export const linkUpIcon = svg(
       .join(''),
 );
 
+/** Two rows of five letter tiles: filled (right place), dashed (somewhere else) and dim. */
+export const fiveLettersIcon = svg(
+  [
+    ['out', 'near', 'out', 'right', 'out'],
+    ['right', 'right', 'near', 'right', ''],
+  ]
+    .flatMap((row, r) => row.map((m, c) => {
+      const x = 3 + c * 8.6;
+      const y = 12 + r * 13;
+      if (m === 'right') return `<rect x="${x}" y="${y}" width="7.4" height="10" rx="1.5" fill="#1d6b55"/>`;
+      if (m === 'near') return `<rect x="${x + 0.6}" y="${y + 0.6}" width="6.2" height="8.8" rx="1.2" fill="#ffffff" stroke="#c4610a" stroke-width="1.2" stroke-dasharray="2 1.2"/>`;
+      if (m === 'out') return `<rect x="${x}" y="${y}" width="7.4" height="10" rx="1.5" fill="#b9c7c1"/>`;
+      return `<rect x="${x + 0.5}" y="${y + 0.5}" width="6.4" height="9" rx="1.5" fill="#ffffff" stroke="#8a9a93"/>`;
+    }))
+    .join(''),
+);
+
+/** A small crossword grid: black squares, white squares, and one square with a letter in it. */
+export const codewordIcon = svg(
+  [
+    '#..#',
+    '....',
+    '.#..',
+    '..#.',
+  ]
+    .flatMap((row, r) => [...row].map((ch, c) => {
+      const x = 4 + c * 10.2;
+      const y = 4 + r * 10.2;
+      const fill = ch === '#' ? '#2b3531' : r === 1 && c === 1 ? '#ffd08a' : '#ffffff';
+      return `<rect x="${x}" y="${y}" width="9.4" height="9.4" rx="1.5" fill="${fill}" stroke="#2b3531" stroke-width="1"/>`;
+    }))
+    .join(''),
+);
+
+/** Three letter tiles in a row, linked, and a fourth dashed one still to come. */
+export const wordChainIcon = svg(
+  [0, 1, 2]
+    .map((i) => `<rect x="${2 + i * 11.5}" y="16" width="9" height="16" rx="2" fill="${['#2a8a6c', '#4fbcac', '#2a8a6c'][i]}"/>`)
+    .join('') +
+    '<rect x="36.5" y="16.5" width="8.5" height="15" rx="2" fill="none" stroke="#c4610a" stroke-width="1.5" stroke-dasharray="2.5 1.5"/>' +
+    [0, 1, 2].map((i) => `<rect x="${10.5 + i * 11.5}" y="22.5" width="3.5" height="3" fill="#23202e"/>`).join(''),
+);
+
 /** A die showing 1 beside a stack of chips: roll on, or bank. */
 export const pigIcon = svg(
   '<rect x="4" y="10" width="24" height="24" rx="5" fill="#ffffff" stroke="#23202e" stroke-width="2"/><circle cx="16" cy="22" r="3" fill="#ef5f58"/>' +

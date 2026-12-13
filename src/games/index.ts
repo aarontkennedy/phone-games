@@ -1,7 +1,7 @@
 import type { GameMeta } from '../core/game';
 import { BULB_ICON, ERASE_ICON, NEW_GAME, SETTINGS, inlineIcon } from '../core/icons';
 import { chartHtml as blackjackChart } from './blackjack/strategy';
-import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon } from './icons';
+import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon, fiveLettersIcon, codewordIcon, wordChainIcon } from './icons';
 
 // Add new games here. Each one is code-split and only loaded when opened.
 // Titles must pass the naming rules in docs/LEGAL.md; icons must be flat SVG (docs/DESIGN.md).
@@ -998,6 +998,52 @@ export const games: GameMeta[] = [
     load: () => import('./mancala'),
   },
   {
+    id: 'codeword',
+    title: 'Codeword',
+    description: 'Crack the numbers to fill a crossword',
+    icon: codewordIcon,
+    category: 'words',
+    howToPlay: {
+      goal: 'Work out which letter each number stands for, until every word in the grid is spelled out.',
+      steps: [
+        'The grid is a crossword with no clues. Every white square has a number from 1 to 26, and each number always stands for the same letter.',
+        'Two letters are given to start you off, in bold black.',
+        `Tap a square to pick its number: every square with that number is shaded. Then tap the letter you think it stands for. It goes in all of them. ${ERASE} takes it off again.`,
+        'Each letter stands for one number only. Putting a letter on a new number takes it off the old one. Letters already in use are dim on the keys.',
+        'It’s solved when every number has a letter and every word across and down is a real word. <b>Left</b> counts the numbers still without a letter.',
+      ],
+      tips: [
+        'Stuck? Tap <b>Hint</b> to be given a letter: the picked square’s, or the most used one still to find.',
+        'Look for short words where one or two letters are known: they often have only one answer.',
+        'E, A, O, T and S are the most common letters, so the numbers that appear most are likely to be them.',
+      ],
+    },
+    load: () => import('./codeword'),
+  },
+  {
+    id: 'fiveletters',
+    title: 'Five Letters',
+    description: 'Find the hidden word in six guesses',
+    icon: fiveLettersIcon,
+    category: 'words',
+    howToPlay: {
+      goal: 'Find the hidden 5-letter word in 6 guesses or fewer.',
+      steps: [
+        'Type a 5-letter word with the keys, then tap <b>Enter</b>. Each guess must be a real word. The hidden word is always an everyday one.',
+        'Each letter of your guess is then marked. A <b>filled</b> tile is the right letter in the right place. A tile with a <b>dashed outline</b> is in the word, but somewhere else. A <b>dim</b> tile isn’t in the word.',
+        'If you guess a letter twice and the word has it once, only one of them is marked as in the word.',
+        'The keys show what you’ve learned about each letter in the same way.',
+        'Find the word to win. <b>Streak</b> counts the words you’ve found in a row.',
+      ],
+      tips: [
+        'Stuck? Tap <b>Hint</b>: it says how many everyday words still fit your marks, and types in the guess that narrows them down the most.',
+        'Start with a word that has common letters, like E, A, R, T and S.',
+        'A guess doesn’t have to fit what you know: a word full of new letters can tell you more.',
+      ],
+    },
+    load: () => import('./fiveletters'),
+  },
+  {
     id: 'anagrams',
     title: 'Anagrams',
     description: 'Spell words from seven scrambled letters',
@@ -1040,6 +1086,30 @@ export const games: GameMeta[] = [
       ],
     },
     load: () => import('./wordsearch'),
+  },
+  {
+    id: 'wordchain',
+    title: 'Word Chain',
+    description: 'Add a letter, but don’t finish a word',
+    icon: wordChainIcon,
+    category: 'words',
+    howToPlay: {
+      goal: 'Take turns with the computer adding letters to a chain, and make the computer finish a word. The first to win 3 rounds wins.',
+      steps: [
+        'Whoever starts the round taps any letter. Then you take turns, each adding one letter to the end of the chain.',
+        'You lose the round if your letter finishes a word of 4 or more letters, like T-A-B-L-E.',
+        'You also lose the round if your letter makes a chain that no word starts with, like T-A-B-X.',
+        'The words are everyday ones (shorter words, like CAT, don’t count). The loser’s last letter is outlined, and the line under the chain says what happened.',
+        'Tap <b>Next round</b> to go on. You take turns to start a round, and you start the first.',
+        `<b>Easy</b> computer players pick letters loosely. <b>Strong</b> ones work the game out to the end. Change it any time with ${SETTINGS} at the top.`,
+      ],
+      tips: [
+        'Stuck? Tap <b>Hint</b> for a letter to add, and the word it heads for.',
+        'Think a few letters ahead: aim for a word that will be the computer’s turn to finish.',
+        'Long words are your friend. A chain heading for a long word gives more turns before anyone has to finish it.',
+      ],
+    },
+    load: () => import('./wordchain'),
   },
   {
     id: 'wordgrid',

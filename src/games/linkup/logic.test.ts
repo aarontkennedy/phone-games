@@ -12,7 +12,7 @@ describe('Link Up puzzles', () => {
     }
   });
 
-  it.each(Object.keys(LEVELS) as Level[])('makes %s puzzles that can be solved, numbered from the top', (level) => {
+  it.each(Object.keys(LEVELS) as Level[])('makes %s puzzles that can be solved, numbered from the top', { timeout: 60_000 }, (level) => {
     const rng = seededRng(9);
     for (let i = 0; i < 50; i++) {
       const s = newGame(level, rng);

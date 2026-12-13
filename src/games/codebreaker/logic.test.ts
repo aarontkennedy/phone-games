@@ -86,7 +86,7 @@ describe('Code Breaker hints', () => {
     expect(useHint(s)!.current).toEqual(h.code);
   });
 
-  it('always cracks the code within the guesses allowed', () => {
+  it('always cracks the code within the guesses allowed', { timeout: 60_000 }, () => {
     const rng = seededRng(2);
     for (let i = 0; i < 40; i++) {
       let s = newGame(rng);

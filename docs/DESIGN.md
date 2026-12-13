@@ -261,8 +261,9 @@ right one, Liar's Dice is a bluffing game (Hint gives the odds from your own dic
 Mines teaches reasoning (Hint outlines a square the numbers prove, and the number that
 proves it). Spades and Hearts have Hint without a Right score (card play by rules of thumb). The
 solitaires (Solitaire, Spider, Free Cells, Pyramid), the word games,
-Peg Solitaire, Cross Sums, Lights, Code Breaker and Link Up keep plain Hint buttons, which
-suggest a move (or a word, a square, a guess or a line) rather than teach a strategy.
+Peg Solitaire, Cross Sums, Lights, Code Breaker, Link Up, Five Letters, Codeword and Word
+Chain keep plain Hint buttons, which suggest a move (or a word, a square, a guess, a line or a
+letter) rather than teach a strategy.
 
 - **Shared:** `coach(id)` from `src/core/coach.ts` makes the Hint row and the Right score,
   saved as `${id}:accuracy`. The Hint button (light bulb) sits in its own row just above

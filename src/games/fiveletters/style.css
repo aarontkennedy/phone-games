@@ -1,0 +1,122 @@
+/* Six rows of five letter tiles above a keyboard. Marks are told apart by shape as well as
+   color: a letter in the right place is a filled tile, one in the word but somewhere else
+   has a dashed outline, and one not in the word is a dim tile. The keys take the best mark
+   each letter has had. */
+.fl-board {
+  padding: var(--space-3);
+  touch-action: manipulation;
+}
+
+.fl-rows {
+  display: grid;
+  gap: var(--space-1);
+  width: min(100%, 220px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.fl-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.fl-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--fl-edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fl-tile.typed {
+  border-color: var(--text);
+}
+
+.fl-tile.right,
+.fl-key.right {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.fl-tile.near,
+.fl-key.near {
+  border: 3px dashed var(--highlight);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.fl-tile.out,
+.fl-key.out {
+  border-color: var(--surface-2);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.fl-key.out {
+  text-decoration: line-through;
+}
+
+/* The keyboard: rows of keys, like a phone's. */
+.controls > .fl-keys {
+  flex-basis: 100%;
+}
+
+.fl-keys {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.fl-keyrow {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.fl-key {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+/* Erase takes the room of a key and a half; Hint and Enter, with words on them, two. */
+.fl-key.fl-wide {
+  flex-grow: 1.5;
+}
+
+.fl-key.fl-word {
+  flex-grow: 2;
+}
+
+.fl-key svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.fl-next {
+  width: 100%;
+}
+
+.fl {
+  --fl-edge: #7a8a83;
+}
+
+@media (prefers-color-scheme: dark) {
+  .fl {
+    --fl-edge: #5e6f68;
+  }
+}

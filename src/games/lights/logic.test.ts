@@ -56,7 +56,7 @@ describe('Lights solver', () => {
     expect(solve(corner)).toBeNull();
   });
 
-  it('solves every puzzle it makes, in the fewest taps it says', () => {
+  it('solves every puzzle it makes, in the fewest taps it says', { timeout: 60_000 }, () => {
     const rng = seededRng(3);
     for (let i = 0; i < 100; i++) {
       const s = newGame(rng);

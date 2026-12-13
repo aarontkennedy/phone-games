@@ -434,6 +434,37 @@ test('Link Up: drag a line from a number, and Hint draws one', async ({ page }) 
   await expectGoodLayout(page);
 });
 
+test('Five Letters: type a guess, get it marked, and Hint types the next', async ({ page }) => {
+  await page.goto('./#/fiveletters');
+  await expectGoodLayout(page);
+  for (const l of 'slate') await page.locator(`[data-letter="${l}"]`).click();
+  await page.locator('[data-enter]').click();
+  await expect(page.locator('.fl-row').first().locator('.fl-tile.right, .fl-tile.near, .fl-tile.out')).toHaveCount(5);
+  await page.locator('[data-hint]').click();
+  await expect(status(page)).toHaveText(/^Hint: /);
+  await expectGoodLayout(page);
+});
+
+test('Codeword: pick a square, type a letter, and Hint gives one', async ({ page }) => {
+  await page.goto('./#/codeword');
+  await expectGoodLayout(page);
+  await page.locator('.cw-cell:not(.filled)').first().click();
+  await expect(status(page)).toHaveText(/^Now type the letter you think \d+ stands for\.$/);
+  const left = Number(await page.locator('[data-left]').textContent());
+  await page.locator('[data-hint]').click();
+  await expect(page.locator('[data-left]')).toHaveText(String(left - 1));
+  await expectGoodLayout(page);
+});
+
+test('Word Chain: add a letter, and the computer adds one', async ({ page }) => {
+  await page.goto('./#/wordchain');
+  await expectGoodLayout(page);
+  await page.locator('[data-letter="t"]').click();
+  await expect(page.locator('.wc-tile')).toHaveCount(2, { timeout: 5000 });
+  await expect(status(page)).toHaveText('Your turn: add a letter.');
+  await expectGoodLayout(page);
+});
+
 test('Pig: roll, hold, and the computer takes its turn', async ({ page }) => {
   await page.goto('./#/pig');
   await expectGoodLayout(page);
