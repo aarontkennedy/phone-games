@@ -28,7 +28,7 @@ describe('Lights rules', () => {
     expect(tap(state(tapped(4)), 1.5)).toBeNull();
   });
 
-  it('Restart goes back to the puzzle as it began', () => {
+  it('Reset goes back to the puzzle as it began', () => {
     const s = tap(tap(state(tapped(3, 9)), 0)!, 1)!;
     const r = restart(s);
     expect(r.lights).toEqual(tapped(3, 9));

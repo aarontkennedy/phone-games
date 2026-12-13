@@ -27,7 +27,7 @@ export function mount(container: HTMLElement): () => void {
       <div class="controls">
         <button class="btn secondary" data-hint>Hint</button>
         <button class="btn secondary" data-undo>Undo</button>
-        <button class="btn secondary" data-restart>Restart</button>
+        <button class="btn secondary" data-restart>Reset</button>
       </div>
     </div>`;
 

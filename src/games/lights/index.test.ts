@@ -43,7 +43,7 @@ describe('Lights screen', () => {
     expect(stored().moves).toBe(1);
   });
 
-  it('Undo takes back a tap, and Restart starts the puzzle over', () => {
+  it('Undo takes back a tap, and Reset starts the puzzle over', () => {
     const { $, light, lit, stored } = setup(puzzle(6, 18));
     expect($<HTMLButtonElement>('[data-undo]').disabled).toBe(true);
     expect($<HTMLButtonElement>('[data-restart]').disabled).toBe(true);
@@ -55,7 +55,7 @@ describe('Lights screen', () => {
     $('[data-restart]').click();
     expect(lit()).toEqual(before);
     expect(stored().moves).toBe(0);
-    $('[data-undo]').click(); // Restart can be undone too
+    $('[data-undo]').click(); // Reset can be undone too
     expect(stored().moves).toBe(1);
   });
 

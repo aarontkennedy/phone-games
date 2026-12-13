@@ -12,7 +12,7 @@ const CELLS = SIZE * SIZE;
 export interface State {
   /** Which lights are on, by cell (row * SIZE + column). */
   lights: boolean[];
-  /** The puzzle as it began, for Restart. */
+  /** The puzzle as it began, for Reset. */
   start: boolean[];
   moves: number;
   /** The fewest taps that solve the puzzle from the start. */

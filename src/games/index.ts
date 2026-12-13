@@ -415,7 +415,7 @@ export const games: GameMeta[] = [
         'Lights that are on are amber, with a round bulb in the middle. Lights that are off are dark.',
         'Tap a light to switch it, and the lights just above, below, left and right of it, too. On turns off, and off turns on.',
         '<b>Moves</b> counts your taps. <b>Fewest</b> is the smallest number of taps that solves this puzzle. Solve it in that many for a perfect game.',
-        'Every puzzle can be solved. <b>Undo</b> takes back a tap, and <b>Restart</b> starts this puzzle over.',
+        'Every puzzle can be solved. <b>Undo</b> takes back a tap, and <b>Reset</b> starts this puzzle over.',
       ],
       tips: [
         'Stuck? Tap <b>Hint</b>: it outlines a light on the shortest way to all off from where you are.',
