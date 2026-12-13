@@ -170,6 +170,8 @@ test('Backgammon: roll, move a checker, the computer answers', async ({ page }) 
   const before = await buttons.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y]));
   await page.locator('[data-roll]').click();
   await expect(page.locator('[data-dice] svg').first()).toBeVisible();
+  // Let the tapped button finish springing back from its press first (.btn:active scales it).
+  await buttons.evaluateAll((els) => Promise.all(els.flatMap((e) => e.getAnimations()).map((a) => a.finished)));
   expect(await buttons.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y]))).toEqual(before);
   const source = page.locator('.bg-board .source').first();
   if (await source.count()) {
