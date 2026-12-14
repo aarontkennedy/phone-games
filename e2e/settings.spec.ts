@@ -6,7 +6,7 @@ import { expectNoHorizontalOverflow, expectReadableText, expectTouchTargets, fai
 const GAMES = [
   'backgammon', 'blackjack', 'checkers', 'chess', 'crazyeights', 'cribbage', 'dominoes', 'dots', 'drawpoker', 'euchre',
   'fourinarow', 'gin', 'gofish', 'hearts', 'holdem', 'hotdice', 'mancala', 'minesweeper', 'numberplace', 'reversi',
-  'rummy', 'solitaire', 'spades', 'spider', 'tictactoe',
+  'rummy', 'solitaire', 'spades', 'spider', 'tictactoe', 'snake', 'bricks',
 ];
 
 test.beforeEach(async ({ page }) => {

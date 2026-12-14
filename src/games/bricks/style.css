@@ -1,0 +1,91 @@
+/* A walled field, 3 wide by 4 tall, with six rows of bricks at the top, a round ball and a
+   pill-shaped paddle. Each row of bricks has its own color, for looks only. */
+.br {
+  --br-0: #c8433a;
+  --br-1: #c2367a;
+  --br-2: #a0620a;
+  --br-3: #2a8a4a;
+  --br-4: #2f6fd0;
+  --br-5: #7a4fd0;
+  --br-ball: #15201c;
+  --br-paddle: #1d6b55;
+}
+
+@media (prefers-color-scheme: dark) {
+  .br {
+    --br-0: #f07a6e;
+    --br-1: #f07fb5;
+    --br-2: #e0a245;
+    --br-3: #5fcf86;
+    --br-4: #6aa5f5;
+    --br-5: #b393f5;
+    --br-ball: #eef4f1;
+    --br-paddle: #5cc4a3;
+  }
+}
+
+.br-board {
+  padding: var(--space-2);
+  touch-action: none; /* a drag moves the paddle instead of the page */
+  cursor: pointer;
+}
+
+.br-field {
+  position: relative;
+  /* As wide as fits, but never so tall that the buttons go below the screen: the rest of
+     the screen (top bar, stats, status line and buttons) takes about 330px. */
+  width: min(100%, 420px, calc((100dvh - 330px) * 0.75));
+  min-width: 200px;
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  background: var(--cell-empty);
+  overflow: hidden;
+}
+
+.br-brick {
+  position: absolute;
+  border-radius: 3px;
+}
+
+.br-row0 { background: var(--br-0); }
+.br-row1 { background: var(--br-1); }
+.br-row2 { background: var(--br-2); }
+.br-row3 { background: var(--br-3); }
+.br-row4 { background: var(--br-4); }
+.br-row5 { background: var(--br-5); }
+
+.br-ball {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--br-ball);
+}
+
+.br-paddle {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  background: var(--br-paddle);
+}
+
+.br-arrow svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.br-arrow .br-right { transform: rotate(180deg); }
+
+/* Sideways the field is as tall as the screen allows; the board column is square, so the
+   field sits in the middle of it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .br-field {
+    width: calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * var(--pad-y) - 2 * var(--space-2)) * 0.75);
+    min-width: 0;
+  }
+}

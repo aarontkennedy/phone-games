@@ -1,0 +1,79 @@
+/* A 13 by 13 walled square. The snake is solid green squares with a darker head that
+   has an eye; the food is a red dot, so it's told apart by shape as well as color. */
+.sn {
+  --sn-body: #2a8a62;
+  --sn-head: #1d5e44;
+  --sn-eye: #ffffff;
+  --sn-food: #d1453b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sn {
+    --sn-body: #4fc79f;
+    --sn-head: #9be8cb;
+    --sn-eye: #0e1312;
+    --sn-food: #f07a6e;
+  }
+}
+
+.sn-board {
+  padding: var(--space-2);
+  touch-action: none; /* swipes steer instead of scrolling */
+  cursor: pointer;
+}
+
+.sn-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 400px);
+  margin: 0 auto;
+}
+
+.sn-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--cell-empty);
+}
+
+.sn-cell.body {
+  background: var(--sn-body);
+}
+
+.sn-cell.head {
+  background: var(--sn-head);
+}
+
+.sn-cell.head::after {
+  content: '';
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sn-eye);
+}
+
+.sn-cell.food::after {
+  content: '';
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sn-food);
+}
+
+.sn-arrow svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sn-arrow .sn-down { transform: rotate(180deg); }
+.sn-arrow .sn-left { transform: rotate(-90deg); }
+.sn-arrow .sn-right { transform: rotate(90deg); }

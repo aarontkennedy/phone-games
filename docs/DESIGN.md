@@ -261,9 +261,10 @@ right one, Liar's Dice is a bluffing game (Hint gives the odds from your own dic
 Mines teaches reasoning (Hint outlines a square the numbers prove, and the number that
 proves it). Spades and Hearts have Hint without a Right score (card play by rules of thumb). The
 solitaires (Solitaire, Spider, Free Cells, Pyramid), the word games,
-Peg Solitaire, Cross Sums, Lights, Code Breaker, Link Up, Five Letters, Codeword and Word
-Chain keep plain Hint buttons, which suggest a move (or a word, a square, a guess, a line or a
-letter) rather than teach a strategy.
+Peg Solitaire, Cross Sums, Lights, Code Breaker, Link Up, Five Letters, Codeword, Word
+Chain, Block Puzzle and Match Three keep plain Hint buttons, which suggest a move (or a word, a
+square, a guess, a line, a letter, a place for a piece or a swap) rather than teach a strategy.
+The real-time games (Snake and Bricks) have no Hint.
 
 - **Shared:** `coach(id)` from `src/core/coach.ts` makes the Hint row and the Right score,
   saved as `${id}:accuracy`. The Hint button (light bulb) sits in its own row just above
@@ -326,6 +327,21 @@ letter) rather than teach a strategy.
 - **Haptics:** `navigator.vibrate?.(15)` for small confirmations. It works on Android
   only, so it's always optional.
 - **Sound (future):** off by default, synthesized in code.
+
+### Real-time games
+
+Snake and Bricks move on their own, unlike every other game, which waits for you.
+
+- **Never moves while you're away.** They pause when the app is hidden (another app, the
+  screen locking) and when you leave the game, and a game you come back to is paused:
+  you carry on when you're ready.
+- **You start it.** A new game waits for your first swipe or tap.
+- **Your pace.** Speed (Slow, Medium, Fast) is in Settings, and takes effect at once.
+- **Every gesture has buttons too:** Snake's arrows, Bricks' hold-to-move arrows and
+  Pause / Go. Arrow keys and the space bar work on a computer.
+- **Saved at each event** (food eaten, brick broken, ball lost, pause), not every frame.
+- **Timing:** Snake steps on a timer; Bricks runs on animation frames, moving the ball in
+  small slices so it can't skip through a brick. Both run under fake timers in tests.
 
 ## Playing cards
 

@@ -1,7 +1,7 @@
 import type { GameMeta } from '../core/game';
 import { BULB_ICON, ERASE_ICON, NEW_GAME, SETTINGS, inlineIcon } from '../core/icons';
 import { chartHtml as blackjackChart } from './blackjack/strategy';
-import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon, fiveLettersIcon, codewordIcon, wordChainIcon } from './icons';
+import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon, fiveLettersIcon, codewordIcon, wordChainIcon, blockPuzzleIcon, matchThreeIcon, snakeIcon, bricksIcon } from './icons';
 
 // Add new games here. Each one is code-split and only loaded when opened.
 // Titles must pass the naming rules in docs/LEGAL.md; icons must be flat SVG (docs/DESIGN.md).
@@ -1251,5 +1251,101 @@ export const games: GameMeta[] = [
       ],
     },
     load: () => import('./dots'),
+  },
+  {
+    id: 'blockpuzzle',
+    title: 'Block Puzzle',
+    description: 'Fit the pieces, clear the lines',
+    icon: blockPuzzleIcon,
+    category: 'arcade',
+    howToPlay: {
+      goal: 'Fit pieces on the board for as long as you can. Fill a row or column to clear it and make room.',
+      steps: [
+        'Under the board are three pieces. Drag one onto the board, and let go where you want it.',
+        'Or tap a piece, then tap a square for the middle of the piece. Its place is outlined: tap the outlined squares again to put it there, or tap another square to move it.',
+        'Pieces don’t turn, and once down they stay. When all three are down, you get three more.',
+        'A row or column that fills up clears. Each square you place scores 1 point, and each cleared line 10. Clear several at once for more: 30 for two, 60 for three.',
+        'The game ends when none of your pieces fits anywhere. A piece with no room is faded. <b>Best</b> is your highest score.',
+      ],
+      tips: [
+        `Stuck? Tap ${HINT}: it outlines a piece and a place for it that leaves room for the others.`,
+        'Keep space for the big 3 by 3 square and the long bars of 5. Fill along the edges and keep the middle open.',
+        'Avoid leaving single empty squares boxed in: only the 1-square piece can fill them.',
+      ],
+    },
+    load: () => import('./blockpuzzle'),
+  },
+  {
+    id: 'matchthree',
+    title: 'Match Three',
+    description: 'Swap gems to line up three',
+    icon: matchThreeIcon,
+    category: 'arcade',
+    howToPlay: {
+      goal: 'Score as many points as you can in 30 swaps, by lining up three or more gems of a kind.',
+      steps: [
+        'Swap two gems side by side (not diagonally): swipe a gem toward the other, or tap one, then the other.',
+        'A swap must line up three or more of a kind, across or down. Otherwise the gems stay put, and it doesn’t cost a swap.',
+        'The line clears, the gems above fall into the gap, and new ones drop in from the top. If those line up too, they clear as well: a chain.',
+        'Each gem cleared scores 10 points, times the step of the chain: 10 for your own line, 20 each for the next, 30 for the one after.',
+        'Each kind of gem has its own shape and color. If no swap is left, the gems are shuffled for you.',
+        '<b>Swaps</b> counts down from 30. When it reaches 0 the game is over. <b>Best</b> is your highest score.',
+      ],
+      tips: [
+        `Stuck? Tap ${HINT}: it outlines the swap that clears the most gems.`,
+        'Make lines low on the board: everything above falls, which often lines up more for free.',
+        'Lines of four or five score more than three, and leave more gems to fall.',
+      ],
+    },
+    load: () => import('./matchthree'),
+  },
+  {
+    id: 'snake',
+    title: 'Snake',
+    description: 'Eat, grow, don’t bump',
+    icon: snakeIcon,
+    category: 'arcade',
+    howToPlay: {
+      goal: 'Steer the snake to the food to make it grow, without running into the walls or itself.',
+      steps: [
+        'The snake moves on its own, one square at a time. You only steer it: swipe on the board, or tap the arrow buttons under it.',
+        'Swipe, or tap an arrow, to start.',
+        'Each red dot it eats makes it one square longer and scores 1 point. A new dot appears somewhere else.',
+        'The game is over if the snake runs into the wall or its own body. It can’t turn straight back on itself.',
+        'Tap the board to pause, and swipe or tap an arrow to go on. It pauses by itself when you leave the game.',
+        `Choose the snake’s speed (Slow, Medium or Fast) any time with ${SETTINGS} at the top. <b>Best</b> is your highest score.`,
+      ],
+      tips: [
+        'Keep to the edges and leave the middle open: a long snake needs room to turn.',
+        'Turn early. You can swipe twice quickly (up, then left) for a tight turn.',
+        'Start on Slow while you get the feel of it.',
+      ],
+    },
+    load: () => import('./snake'),
+  },
+  {
+    id: 'bricks',
+    title: 'Bricks',
+    description: 'Bounce the ball, break the wall',
+    icon: bricksIcon,
+    category: 'arcade',
+    howToPlay: {
+      goal: 'Break every brick with the ball, without letting it fall past your paddle.',
+      steps: [
+        'Tap the board to launch the ball from your paddle at the bottom.',
+        'Move the paddle by dragging anywhere on the board: it follows your finger from side to side. Or hold the arrow buttons under the board.',
+        'The ball bounces off the walls, the top and your paddle. Each brick it hits breaks and scores 10 points.',
+        'Where the ball meets the paddle sets its direction: near the middle it goes up steeply, near the ends it angles off to that side.',
+        'Miss the ball and you lose it. <b>Balls</b> shows how many are left: lose all three and the game is over.',
+        'Break every brick for the next level, a little faster each time. <b>Pause</b> stops the ball, and <b>Go</b> carries on. It pauses by itself when you leave the game.',
+        `Choose the ball’s speed (Slow, Medium or Fast) any time with ${SETTINGS} at the top. <b>Best</b> is your highest score.`,
+      ],
+      tips: [
+        'Watch the ball, not the paddle: move to where it will come down.',
+        'Use the ends of the paddle to aim at the bricks left over.',
+        'Break a way through to the top: the ball bounces around up there and breaks bricks for you.',
+      ],
+    },
+    load: () => import('./bricks'),
   },
 ];

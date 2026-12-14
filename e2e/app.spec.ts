@@ -48,6 +48,10 @@ const GAMES = [
   { id: 'codeword', title: 'Codeword' },
   { id: 'fiveletters', title: 'Five Letters' },
   { id: 'wordchain', title: 'Word Chain' },
+  { id: 'blockpuzzle', title: 'Block Puzzle' },
+  { id: 'matchthree', title: 'Match Three' },
+  { id: 'snake', title: 'Snake' },
+  { id: 'bricks', title: 'Bricks' },
   { id: 'pig', title: 'Pig' },
   { id: 'liarsdice', title: 'Liar’s Dice' },
   { id: 'craps', title: 'Craps' },
@@ -59,7 +63,7 @@ test.beforeEach(({ page }) => failOnErrors(page));
 test('home groups the games, and shows the most played once you’ve played', async ({ page }) => {
   await page.goto('./');
   const groups = page.locator('.home-group h2');
-  await expect(groups).toHaveText(['Card games', 'Casino', 'Puzzles', 'Words', 'Board games', 'Dice and tiles']);
+  await expect(groups).toHaveText(['Card games', 'Casino', 'Puzzles', 'Words', 'Board games', 'Dice and tiles', 'Arcade']);
   await expectNoHorizontalOverflow(page);
   await expectReadableText(page);
 
@@ -72,7 +76,7 @@ test('home groups the games, and shows the most played once you’ve played', as
 test('home shows one kind of game at a time from its button, and remembers it', async ({ page }) => {
   await page.goto('./');
   const tabs = page.getByRole('navigation', { name: 'Kinds of game' }).getByRole('button');
-  await expect(tabs).toHaveText(['All', 'Cards', 'Casino', 'Puzzles', 'Words', 'Board', 'Dice']);
+  await expect(tabs).toHaveText(['All', 'Cards', 'Casino', 'Puzzles', 'Words', 'Board', 'Dice', 'Arcade']);
   await expect(tabs.first()).toHaveAttribute('aria-pressed', 'true');
   await tabs.getByText('Words').click();
   await expect(tabs.getByText('Words')).toHaveAttribute('aria-pressed', 'true');

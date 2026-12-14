@@ -33,6 +33,14 @@ const PROTECTED_NAMES = [
   'flow free',
   'lights out', // Tiger Electronics' game: ours is Lights
   'mastermind', // Invicta's game: ours is Code Breaker
+  // Arcade games: ours are Block Puzzle, Match Three, Snake and Bricks.
+  'breakout',
+  'arkanoid',
+  'block blast',
+  'blockudoku',
+  'woodoku',
+  'nibbles',
+  'slither',
   // Proprietary casino table games: don't build them under these names.
   'three card poker',
   'let it ride',

@@ -23,6 +23,7 @@ export const CATEGORIES = [
   { id: 'words', title: 'Words', tab: 'Words' },
   { id: 'board', title: 'Board games', tab: 'Board' },
   { id: 'dice', title: 'Dice and tiles', tab: 'Dice' },
+  { id: 'arcade', title: 'Arcade', tab: 'Arcade' },
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]['id'];

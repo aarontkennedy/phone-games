@@ -1,0 +1,136 @@
+/* An 8 by 8 board of squares, and a tray of three pieces under it. Pieces are solid
+   colors, each family its own; the colors are only decoration, so nothing depends on
+   telling them apart. Where a piece would go is outlined, dashed, in the highlight color. */
+.bp {
+  --bp-1: #2a7f62;
+  --bp-2: #2f6fd0;
+  --bp-3: #7a4fd0;
+  --bp-4: #c8433a;
+  --bp-5: #a0620a;
+  --bp-6: #3c7d2a;
+  --bp-7: #b8336e;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bp {
+    --bp-1: #4fc79f;
+    --bp-2: #6aa5f5;
+    --bp-3: #ad8cf2;
+    --bp-4: #f07a6e;
+    --bp-5: #e0a245;
+    --bp-6: #8acb5f;
+    --bp-7: #ee7bb0;
+  }
+}
+
+.bp-board {
+  padding: var(--space-2);
+  touch-action: manipulation;
+}
+
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  /* As big as fits, but leaving room on screen for the pieces under it, and never with
+     squares under 38px (docs/DESIGN.md, "Touch"). */
+  width: min(100%, 400px, max(326px, calc(100dvh - 340px)));
+  margin: 0 auto;
+}
+
+.bp-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cell-empty);
+  cursor: pointer;
+}
+
+.bp-c1 { background: var(--bp-1); }
+.bp-c2 { background: var(--bp-2); }
+.bp-c3 { background: var(--bp-3); }
+.bp-c4 { background: var(--bp-4); }
+.bp-c5 { background: var(--bp-5); }
+.bp-c6 { background: var(--bp-6); }
+.bp-c7 { background: var(--bp-7); }
+
+/* Where the piece would go. Over filled squares (it doesn't fit) the outline is solid red. */
+.bp-cell.ghost {
+  outline: 3px dashed var(--highlight);
+  outline-offset: -3px;
+}
+
+.bp-cell.ghost.bad {
+  outline: 3px solid var(--danger);
+}
+
+.bp-cell.clear {
+  animation: bp-clear var(--dur) ease-out;
+}
+
+@keyframes bp-clear {
+  from { background: var(--highlight); }
+}
+
+/* The pieces, then Hint at the end of the same row. */
+.bp-controls {
+  align-items: stretch;
+}
+
+.bp-controls > .btn {
+  flex: 0 0 auto;
+}
+
+/* Three pieces, each in a slot of the same size, so they don't jump about as you place them. */
+.bp-tray {
+  flex: 1 1 0;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  touch-action: none; /* a drag from here moves the piece, not the page */
+}
+
+.bp-slot {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 80px;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: grab;
+}
+
+.bp-slot.empty {
+  background: transparent;
+}
+
+.bp-slot[aria-pressed='true'] {
+  background: var(--tint);
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.bp-slot.hint {
+  outline: 3px dashed var(--highlight);
+}
+
+/* A piece with no room anywhere: faded, so you can see it's the one holding you up. */
+.bp-slot.stuck .bp-mini {
+  opacity: 0.35;
+}
+
+.bp-mini {
+  display: grid;
+  gap: 2px;
+}
+
+.bp-mini > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}

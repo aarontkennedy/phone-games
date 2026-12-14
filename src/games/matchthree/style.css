@@ -1,0 +1,83 @@
+/* An 8 by 8 board of gems. Each kind has its own shape and color, so they're told apart
+   by shape alone too. The picked gem gets a solid outline; Hint's two get a dashed one. */
+.mt {
+  --mt-0: #d1453b;
+  --mt-1: #2f6fd0;
+  --mt-2: #2a8a4a;
+  --mt-3: #a86800;
+  --mt-4: #7a4fd0;
+  --mt-5: #c2367a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mt {
+    --mt-0: #f07a6e;
+    --mt-1: #6aa5f5;
+    --mt-2: #5fcf86;
+    --mt-3: #e8b04a;
+    --mt-4: #b393f5;
+    --mt-5: #f07fb5;
+  }
+}
+
+.mt-board {
+  padding: var(--space-2);
+  touch-action: none; /* swipes swap gems instead of scrolling */
+}
+
+.mt-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, 400px);
+  margin: 0 auto;
+}
+
+.mt-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 12%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mt-gem {
+  width: 100%;
+  height: 100%;
+}
+
+.mt-k0 { fill: var(--mt-0); }
+.mt-k1 { fill: var(--mt-1); }
+.mt-k2 { fill: var(--mt-2); }
+.mt-k3 { fill: var(--mt-3); }
+.mt-k4 { fill: var(--mt-4); }
+.mt-k5 { fill: var(--mt-5); }
+
+.mt-cell.picked {
+  outline: 3px solid var(--highlight);
+  outline-offset: -3px;
+  background: var(--tint);
+}
+
+.mt-cell.hint {
+  outline: 3px dashed var(--highlight);
+  outline-offset: -3px;
+}
+
+/* Gems about to clear: their squares light up (even with motion turned off), and they shrink away. */
+.mt-cell.pop {
+  background: var(--tint);
+}
+
+.mt-cell.pop .mt-gem {
+  animation: mt-pop var(--dur) ease-in forwards;
+}
+
+@keyframes mt-pop {
+  to { transform: scale(0.4); }
+}

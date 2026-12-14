@@ -44,6 +44,10 @@ protected list. Add to that list when you learn of a new one.
 | Roulette, Craps, Pai Gow Poker, Video Poker, Texas Hold'em, Five-Card Draw | Same. These are generic (Pai Gow Poker was never patented or trademarked). | Brand names of specific casinos and machines |
 | Proprietary table games | Don't build them under their names; check for live patents before copying their rules | Three Card Poker, Let It Ride, Caribbean Stud, Ultimate Texas Hold'em, Spanish 21 |
 | Falling-block puzzles | Don't build one | Tetris (its owners actively enforce its look and name) |
+| Block placing puzzles (1010!, Block Blast, Blockudoku) | Block Puzzle (our own pieces, colors and scoring; pieces are placed where you like and never fall, so it isn't a falling-block game) | 1010!, Block Blast, Blockudoku, Woodoku, and their looks |
+| Match-three games (Bejeweled, Candy Crush) | Match Three (our own gem shapes, colors and scoring) | Bejeweled, Candy Crush, and their gems and candies |
+| Snake (the Nokia phone game and earlier arcade games) | Snake (a generic name for the genre) | Nibbles, Slither.io, and Nokia's look |
+| Breakout, Arkanoid | Bricks (our own layouts and look) | Breakout (Atari's), Arkanoid (Taito's), and their looks |
 
 ## Code and dependencies
 

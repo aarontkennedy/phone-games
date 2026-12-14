@@ -464,3 +464,39 @@ export const liarsDiceIcon = svg(
     '<rect x="29" y="22" width="16" height="16" rx="3" fill="#ffffff" stroke="#23202e" stroke-width="2"/>' +
     '<circle cx="33.5" cy="26.5" r="1.6" fill="#23202e"/><circle cx="37" cy="30" r="1.6" fill="#23202e"/><circle cx="40.5" cy="33.5" r="1.6" fill="#23202e"/>',
 );
+
+/** Pieces fitted together on a board: an L, a square and a bar. */
+export const blockPuzzleIcon = svg(
+  [
+    [4, 4, '#2f6fd0'], [4, 15, '#2f6fd0'], [4, 26, '#2f6fd0'], [15, 26, '#2f6fd0'],
+    [15, 4, '#c8433a'], [26, 4, '#c8433a'], [15, 15, '#c8433a'], [26, 15, '#c8433a'],
+    [37, 4, '#2a7f62'], [37, 15, '#2a7f62'], [37, 26, '#2a7f62'], [37, 37, '#2a7f62'],
+    [4, 37, '#a0620a'], [15, 37, '#a0620a'],
+  ]
+    .map(([y, x, fill]) => `<rect x="${x}" y="${y}" width="9" height="9" rx="2" fill="${fill}"/>`)
+    .join(''),
+);
+
+/** Three matching gems in a row, between two others. */
+export const matchThreeIcon = svg(
+  `<circle cx="11" cy="11" r="7" fill="#2f6fd0"/><rect x="30" y="4" width="14" height="14" rx="2" fill="#2a7f62"/>` +
+    [10, 24, 38].map((x) => `<path d="M${x} 16l6 8-6 8-6-8z" fill="#c8433a"/>`).join('') +
+    `<path d="M17 44l7-12 7 12z" fill="#a0620a"/>`,
+);
+
+/** A snake of squares turning toward a piece of food. */
+export const snakeIcon = svg(
+  [
+    [6, 34], [14, 34], [22, 34], [22, 26], [22, 18], [30, 18],
+  ]
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" rx="1.5" fill="#2a7f62"/>`)
+    .join('') +
+    `<rect x="38" y="18" width="8" height="8" rx="2" fill="#1d4d3d"/><circle cx="41" cy="9" r="4" fill="#c8433a"/>`,
+);
+
+/** Rows of bricks, a ball and a paddle. */
+export const bricksIcon = svg(
+  [0, 1, 2]
+    .flatMap((r) => [0, 1, 2].map((c) => `<rect x="${4 + c * 14}" y="${4 + r * 7}" width="12" height="5" rx="1" fill="${['#c8433a', '#a0620a', '#2f6fd0'][r]}"/>`))
+    .join('') + `<circle cx="28" cy="32" r="3.5" fill="#46524d"/><rect x="12" y="40" width="20" height="4" rx="2" fill="#2a7f62"/>`,
+);
