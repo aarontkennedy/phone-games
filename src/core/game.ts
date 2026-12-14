@@ -15,14 +15,14 @@ export interface HowToPlay {
   extra?: string;
 }
 
-/** Home screen groups, in the order they appear. Games are A to Z within a group. */
+/** Home screen groups, in the order they appear, and each one's tab. Games are A to Z within a group. */
 export const CATEGORIES = [
-  { id: 'cards', title: 'Card games' },
-  { id: 'casino', title: 'Casino' },
-  { id: 'puzzles', title: 'Puzzles' },
-  { id: 'words', title: 'Words' },
-  { id: 'board', title: 'Board games' },
-  { id: 'dice', title: 'Dice and tiles' },
+  { id: 'cards', title: 'Card games', tab: 'Cards' },
+  { id: 'casino', title: 'Casino', tab: 'Casino' },
+  { id: 'puzzles', title: 'Puzzles', tab: 'Puzzles' },
+  { id: 'words', title: 'Words', tab: 'Words' },
+  { id: 'board', title: 'Board games', tab: 'Board' },
+  { id: 'dice', title: 'Dice and tiles', tab: 'Dice' },
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]['id'];

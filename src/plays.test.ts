@@ -12,7 +12,7 @@ describe('play counts', () => {
 
   it('ranks by count, then by the most recent, ignoring games that no longer exist', () => {
     const plays = { a: { count: 1, last: 5 }, b: { count: 3, last: 1 }, c: { count: 1, last: 9 }, gone: { count: 9, last: 9 } };
-    expect(mostPlayed(['a', 'b', 'c'], plays)).toEqual(['b', 'c']);
+    expect(mostPlayed(['a', 'b', 'c'], plays, 2)).toEqual(['b', 'c']);
     expect(mostPlayed(['a', 'b', 'c'], plays, 3)).toEqual(['b', 'c', 'a']);
     expect(mostPlayed(['a'], {})).toEqual([]);
   });

@@ -69,6 +69,31 @@ test('home groups the games, and shows the most played once you’ve played', as
   await expect(page.locator('[aria-labelledby="group-most-played"] .game-card')).toHaveText([/Yacht/]);
 });
 
+test('home shows one kind of game at a time from its button, and remembers it', async ({ page }) => {
+  await page.goto('./');
+  const tabs = page.getByRole('navigation', { name: 'Kinds of game' }).getByRole('button');
+  await expect(tabs).toHaveText(['All', 'Cards', 'Casino', 'Puzzles', 'Words', 'Board', 'Dice']);
+  await expect(tabs.first()).toHaveAttribute('aria-pressed', 'true');
+  await tabs.getByText('Words').click();
+  await expect(tabs.getByText('Words')).toHaveAttribute('aria-pressed', 'true');
+  const shown = page.locator('.game-card:visible');
+  await expect(shown).toHaveText(['Anagrams', 'Codeword', 'Five Letters', 'Hangman', 'Word Chain', 'Word Grid', 'Word Ladder', 'Word Search'].map((t) => new RegExp(t)));
+  await expectNoHorizontalOverflow(page);
+  await expectTouchTargets(page);
+  await expectReadableText(page);
+  await page.reload();
+  await expect(tabs.getByText('Words')).toHaveAttribute('aria-pressed', 'true');
+  await expect(shown).toHaveCount(8);
+});
+
+test('home tabs stay at the top while the games scroll', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await expect.poll(() => page.evaluate(() => document.querySelector('.home-tabs')!.getBoundingClientRect().top)).toBe(0);
+  await page.getByRole('button', { name: 'Dice' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0); // back to the top of the new list
+});
+
 test('New asks before throwing away a game in progress', async ({ page }) => {
   await page.goto('./#/tictactoe');
   await page.locator('[data-cell="4"]').click();
@@ -98,7 +123,7 @@ for (const width of [320, 375, 390]) {
   test(`home: every game name fits inside its tile at ${width}px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('./');
-    const overflowing = await page.locator('.game-card').evaluateAll((cards) =>
+    const overflowing = await page.locator('.game-card:visible').evaluateAll((cards) =>
       cards
         .filter((card) => {
           const title = card.querySelector('.game-title')!;

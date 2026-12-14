@@ -4,7 +4,7 @@ import { load, save } from './core/storage';
 
 const KEY = 'plays';
 /** How many games the Most played row shows. */
-export const MOST_PLAYED = 2;
+export const MOST_PLAYED = 3; // one row of tiles
 
 export type Plays = Record<string, { count: number; last: number }>;
 

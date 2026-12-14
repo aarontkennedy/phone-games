@@ -43,8 +43,7 @@ describe('startApp', () => {
     const { root, stop } = setup([game('a', vi.fn()), game('b', vi.fn())]);
     const cards = root.querySelectorAll<HTMLAnchorElement>('.game-card');
     expect([...cards].map((c) => c.getAttribute('href'))).toEqual(['#/a', '#/b']);
-    expect(cards[0].textContent).toContain('Title a');
-    expect(cards[0].textContent).toContain('About a');
+    expect(cards[0].querySelector('.game-title')!.textContent).toBe('Title a');
     stop();
   });
 
@@ -69,21 +68,48 @@ describe('startApp', () => {
     ]);
     const headings = [...root.querySelectorAll('.home-group h2')].map((h) => h.textContent);
     expect(headings).toEqual(['Card games', 'Board games']); // empty groups are left out
+    expect([...root.querySelectorAll('[data-tab]')].map((b) => b.textContent)).toEqual(['All', 'Cards', 'Board']);
     const board = root.querySelector('[aria-labelledby="group-board"]')!;
     expect([...board.querySelectorAll('.game-title')].map((t) => t.textContent)).toEqual(['Antelope', 'Zebra']);
     stop();
   });
 
-  it('shows the two most played games first, once any have been played', async () => {
+  it('shows one kind of game at a time from its button, and remembers it', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const games = [game('a', vi.fn(), 'board'), game('b', vi.fn(), 'cards')];
+    const first = setup(games);
+    const shown = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-list] .game-card')].map((c) => c.getAttribute('href'));
+    const pressed = (root: HTMLElement) => root.querySelector('[data-tab][aria-pressed="true"]')!.textContent;
+    expect(pressed(first.root)).toBe('All');
+    expect(shown(first.root)).toEqual(['#/b', '#/a']);
+    first.root.querySelector<HTMLButtonElement>('[data-tab="board"]')!.click();
+    expect(pressed(first.root)).toBe('Board');
+    expect(shown(first.root)).toEqual(['#/a']);
+    expect(scroll).toHaveBeenCalled();
+    first.root.querySelector<HTMLElement>('.home-tabs')!.click(); // between the buttons: nothing changes
+    expect(pressed(first.root)).toBe('Board');
+    first.stop();
+    const again = setup(games);
+    expect(pressed(again.root)).toBe('Board');
+    again.stop();
+    // A kind of game that's gone (or a saved value from elsewhere) falls back to All.
+    const other = setup([game('b', vi.fn(), 'cards')]);
+    expect(pressed(other.root)).toBe('All');
+    other.stop();
+    scroll.mockRestore();
+    localStorage.removeItem('pg:home-tab');
+  });
+
+  it('shows the three most played games first, once any have been played', async () => {
     const mount = () => () => {};
-    const games = ['a', 'b', 'c'].map((id) => game(id, async () => ({ mount })));
+    const games = ['a', 'b', 'c', 'd'].map((id) => game(id, async () => ({ mount })));
     const { root, stop, go } = setup(games);
     expect(root.querySelector('#group-most-played')).toBeNull();
-    for (const hash of ['#/b', '#/', '#/c', '#/', '#/b', '#/', '#/a', '#/']) await go(hash);
+    for (const hash of ['#/b', '#/', '#/c', '#/', '#/b', '#/', '#/a', '#/', '#/d', '#/', '#/d', '#/', '#/d', '#/']) await go(hash);
     const top = root.querySelector('[aria-labelledby="group-most-played"]')!;
     expect(top.querySelector('h2')!.textContent).toBe('Most played');
-    // b twice; a and c once each, a more recently.
-    expect([...top.querySelectorAll('.game-card')].map((c) => c.getAttribute('href'))).toEqual(['#/b', '#/a']);
+    // d three times, b twice; a and c once each, a more recently.
+    expect([...top.querySelectorAll('.game-card')].map((c) => c.getAttribute('href'))).toEqual(['#/d', '#/b', '#/a']);
     expect(root.querySelectorAll('.home-group')[0]).toBe(top);
     expect(root.querySelectorAll('[href="#/b"]')).toHaveLength(2); // also in its own group
     stop();

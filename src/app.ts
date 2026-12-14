@@ -1,5 +1,5 @@
 import { mountAbout } from './about';
-import { storageWorks } from './core/storage';
+import { load, save, storageWorks } from './core/storage';
 import { BACK_ICON, GEAR_ICON, INFO_ICON, NEW_ICON } from './core/icons';
 import { closeConfirm, settingRow } from './core/ui';
 import { getAppearance, setAppearance, type Appearance } from './core/theme';
@@ -13,29 +13,54 @@ import { mostPlayed, recordPlay } from './plays';
 const SHARE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
 
+/** Where a name too long for a tile on a small phone breaks (a soft hyphen). */
+const BREAKS: Record<string, string> = { Backgammon: 'Back&shy;gammon' };
+
 const card = (g: GameMeta) => `
   <a class="game-card" href="#/${g.id}">
     <span class="game-icon" aria-hidden="true">${g.icon}</span>
-    <span class="game-title">${g.title}</span>
-    <span class="game-desc">${g.description}</span>
+    <span class="game-title">${BREAKS[g.title] ?? g.title}</span>
   </a>`;
+
+const grid = (list: GameMeta[]) => `<div class="home-grid">${list.map(card).join('')}</div>`;
 
 /** A titled group of game cards on the home screen. */
 const group = (id: string, title: string, list: GameMeta[]) => `
   <section class="home-group" aria-labelledby="group-${id}">
     <h2 id="group-${id}">${title}</h2>
-    <div class="home-grid">${list.map(card).join('')}</div>
+    ${grid(list)}
   </section>`;
 
-/** Most played first (once anything has been played), then each category A to Z. */
+/** Which kind of game the home screen shows: 'all', or a category id. */
+const TAB_KEY = 'home-tab';
+
+/** The kinds of game that have any games, each with its games A to Z. */
+const kindsOf = (games: GameMeta[]) =>
+  CATEGORIES.map((c) => ({ ...c, list: games.filter((g) => g.category === c.id).sort((a, b) => a.title.localeCompare(b.title)) })).filter((c) => c.list.length);
+
+/** The games for a tab: every group under All, otherwise just that one. */
+function gameList(games: GameMeta[], tab: string): string {
+  const kinds = kindsOf(games);
+  const one = kinds.find((c) => c.id === tab);
+  return one ? grid(one.list) : kinds.map((c) => group(c.id, c.title, c.list)).join('');
+}
+
+/**
+ * Most played (once anything has been played), then a button for each kind of game, then
+ * the games of the kind picked last time (All at first).
+ */
 export function homeGroups(games: GameMeta[]): string {
   const byId = new Map(games.map((g) => [g.id, g]));
   const top = mostPlayed(games.map((g) => g.id)).map((id) => byId.get(id)!);
-  const sections = CATEGORIES.map((c) => {
-    const list = games.filter((g) => g.category === c.id).sort((a, b) => a.title.localeCompare(b.title));
-    return list.length ? group(c.id, c.title, list) : '';
-  });
-  return (top.length ? group('most-played', 'Most played', top) : '') + sections.join('');
+  const kinds = kindsOf(games);
+  const saved = load<string>(TAB_KEY, 'all');
+  const shown = kinds.some((c) => c.id === saved) ? saved : 'all';
+  const tab = (id: string, label: string) => `<button class="home-tab" data-tab="${id}" aria-pressed="${id === shown}">${label}</button>`;
+  return (
+    (top.length ? group('most-played', 'Most played', top) : '') +
+    `<nav class="home-tabs" aria-label="Kinds of game">${tab('all', 'All')}${kinds.map((c) => tab(c.id, c.tab)).join('')}</nav>` +
+    `<div class="home-list" data-list>${gameList(games, shown)}</div>`
+  );
 }
 
 /** Shown on the home screen when the browser won't keep saved games. */
@@ -167,6 +192,15 @@ export function startApp(root: HTMLElement, games: GameMeta[]): () => void {
         <a class="btn secondary" href="${links.email}">Send an email</a>
       </div>
       <main class="home">${storageWorks() ? '' : NOT_SAVING}${homeGroups(games)}</main>`;
+    const main = root.querySelector<HTMLElement>('.home')!;
+    main.querySelector('.home-tabs')!.addEventListener('click', (e) => {
+      const tab = (e.target as Element).closest<HTMLButtonElement>('[data-tab]')?.dataset.tab;
+      if (!tab) return;
+      save(TAB_KEY, tab);
+      main.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+      main.querySelector('[data-list]')!.innerHTML = gameList(games, tab);
+      window.scrollTo({ top: 0 }); // back to Most played and the top of the new list
+    });
     const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]')!;
     const menu = root.querySelector<HTMLElement>('[data-share-menu]')!;
     shareBtn.addEventListener('click', async () => {
