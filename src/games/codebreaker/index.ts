@@ -12,12 +12,12 @@ const NAMES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
 const peg = (color: number) => `<span class="cb-peg cb-${color}">${color + 1}</span>`;
 const pegName = (color: number) => `${color + 1} ${NAMES[color]}`;
 
-/** "2 in the right place, 1 a right color in the wrong place" */
+/** "2 exactly right, 1 right color but wrong place" */
 function clueText({ exact, near }: Clue): string {
   if (!exact && !near) return 'No right colors';
   const parts = [];
-  if (exact) parts.push(`${exact} in the right place`);
-  if (near) parts.push(`${near} ${exact ? 'more ' : ''}a right color in the wrong place`);
+  if (exact) parts.push(`${exact} exactly right`);
+  if (near) parts.push(`${near} right color but wrong place`);
   return parts.join(', ');
 }
 

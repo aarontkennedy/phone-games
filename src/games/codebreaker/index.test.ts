@@ -44,8 +44,8 @@ describe('Code Breaker screen', () => {
     for (const c of [0, 2, 4, 4]) color(c);
     expect($$<HTMLButtonElement>('[data-color]').every((b) => b.disabled)).toBe(true); // full
     $('[data-guess]').click();
-    expect(status()).toBe('1 in the right place, 1 more a right color in the wrong place. 7 guesses left.');
-    expect($('.cb-row').getAttribute('aria-label')).toBe('Guess 1: 1 red, 3 yellow, 5 blue, 5 blue. 1 in the right place, 1 more a right color in the wrong place.');
+    expect(status()).toBe('1 exactly right, 1 right color but wrong place. 7 guesses left.');
+    expect($('.cb-row').getAttribute('aria-label')).toBe('Guess 1: 1 red, 3 yellow, 5 blue, 5 blue. 1 exactly right, 1 right color but wrong place.');
     expect($$('.cb-row')[0].querySelectorAll('.cb-mark.exact')).toHaveLength(1);
     expect($$('.cb-row')[0].querySelectorAll('.cb-mark.near')).toHaveLength(1);
     expect($('[data-count]').textContent).toBe('2/8');
@@ -57,9 +57,9 @@ describe('Code Breaker screen', () => {
     enter(4, 4, 5, 5);
     expect(status()).toBe('No right colors. 7 guesses left.');
     enter(3, 2, 1, 0);
-    expect(status()).toBe('4 a right color in the wrong place. 6 guesses left.');
+    expect(status()).toBe('4 right color but wrong place. 6 guesses left.');
     enter(0, 1, 5, 5);
-    expect(status()).toBe('2 in the right place. 5 guesses left.');
+    expect(status()).toBe('2 exactly right. 5 guesses left.');
   });
 
   it('wins, keeps the fewest guesses as Best, and starts a new code', () => {
