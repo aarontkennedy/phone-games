@@ -1,12 +1,18 @@
 import { load, save } from '../../core/storage';
 import { confirmNew, hideOverlay, levelSetting, settingsHtml, showOverlay } from '../../core/ui';
-import { GOAL, MIN_WORD, chooseLetter, hint, isValidState, newGame, nextRound, play, type Level, type State } from './logic';
+import { GOAL, MIN_WORD, chooseLetter, headingFor, hint, isValidState, newGame, nextRound, play, type Level, type State } from './logic';
 import './style.css';
 
 const STATE_KEY = 'wordchain:state';
 /** Pause before the computer's letter, so you can follow along. */
 export const AI_DELAY = 700;
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+
+/** " (it could have been HEAVIER)": a word the chain was heading for before its last letter. */
+function couldBe(chain: string): string {
+  const word = headingFor(chain);
+  return word ? ` (it could have been ${word.toUpperCase()})` : '';
+}
 
 export function mount(container: HTMLElement): () => void {
   const saved = load<unknown>(STATE_KEY, null);
@@ -78,7 +84,10 @@ export function mount(container: HTMLElement): () => void {
     const end = state.last;
     if (state.phase !== 'playing' && end) {
       const who = end.loser === 'you' ? 'You' : 'The computer';
-      const how = end.why === 'word' ? `${who} spelled ${end.chain.toUpperCase()}` : `No everyday word starts with ${end.chain.toUpperCase()}, so ${who.toLowerCase()} lose${end.loser === 'you' ? '' : 's'} the round`;
+      const how =
+        end.why === 'word'
+          ? `${who} spelled ${end.chain.toUpperCase()}`
+          : `No word starts with ${end.chain.toUpperCase()}${couldBe(end.chain.slice(0, -1))}, so ${who.toLowerCase()} lose${end.loser === 'you' ? '' : 's'} the round`;
       const point = end.why === 'word' ? `, so ${end.loser === 'you' ? 'the computer wins' : 'you win'} the round.` : '.';
       if (state.phase === 'roundOver') return `${how}${point}`;
       return `${how}${point} ${state.score.you >= GOAL ? `You win the game ${state.score.you} to ${state.score.computer}!` : `The computer wins the game ${state.score.computer} to ${state.score.you}.`}`;

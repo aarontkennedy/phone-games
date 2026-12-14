@@ -54,12 +54,12 @@ describe('Word Chain screen', () => {
   it('words every kind of ending', () => {
     const dead = setup(at({ chain: 'tab' }));
     dead.key('x');
-    expect(dead.status()).toBe('No everyday word starts with TABX, so you lose the round.');
+    expect(dead.status()).toBe('No word starts with TABX (it could have been TABLE), so you lose the round.');
     document.body.replaceChildren();
     // The computer, stuck on a chain where every letter ends the round.
-    const lost = setup(at({ chain: 'tabl', turn: 'computer' }));
+    const lost = setup(at({ chain: 'frien', turn: 'computer' }));
     vi.advanceTimersByTime(AI_DELAY);
-    expect(lost.status()).toMatch(/^(The computer spelled TABLE, so you win the round\.|No everyday word starts with TABL., so the computer loses the round\.)$/);
+    expect(lost.status()).toBe('The computer spelled FRIEND, so you win the round.');
   });
 
   it('ends the game at 3 rounds, and stays finished', () => {
@@ -82,9 +82,9 @@ describe('Word Chain screen', () => {
     $('[data-hint]').click();
     expect(status()).toMatch(/^Hint: add [A-Z], heading for [A-Z]+\. Play it right and the computer has to finish a word\.$/);
     document.body.replaceChildren();
-    const losing = setup(at({ chain: 'tabl' }));
+    const losing = setup(at({ chain: 'frien' }));
     losing.$('[data-hint]').click();
-    expect(losing.status()).toBe('Hint: every letter ends the round here. E at least spells a word.');
+    expect(losing.status()).toBe('Hint: every letter ends the round here. D at least spells a word.');
   });
 
   it('takes a keyboard too, and changes level from Settings', () => {

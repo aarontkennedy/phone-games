@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../core/random';
-import { GOAL, WORDS, bestLetter, canWin, chooseLetter, headingFor, hint, isSafe, isValidState, newGame, nextRound, play, safeLetters, type State } from './logic';
+import { GOAL, LETTERS, WORDS, bestLetter, canWin, choices, chooseLetter, headingFor, hint, isSafe, isValidState, newGame, nextRound, play, safeLetters, type State } from './logic';
 
 /** Plays letters in turn. */
 const letters = (s: State, word: string) => [...word].reduce<State>((t, l) => play(t, l)!, s);
@@ -17,8 +17,12 @@ describe('Word Chain words', () => {
     expect(isSafe('tab')).toBe(true);
     expect(isSafe('table')).toBe(false);
     expect(isSafe('tabx')).toBe(false);
-    expect(safeLetters('q')).toEqual(['u']);
+    expect(isSafe('heavi')).toBe(true); // HEAVIER isn't an everyday word, but it's a word
+    expect(isSafe('frien')).toBe(true);
+    expect(safeLetters('frien')).toEqual([]); // only FRIEND, which ends the round
     expect(headingFor('tab')).toBe('table');
+    expect(headingFor('heavi')).toBe('heavier'); // no everyday word, so any word
+    expect(headingFor('heavies')).toBe('heaviest');
   });
 });
 
@@ -64,27 +68,39 @@ describe('Word Chain computer players', () => {
   it('Strong knows which chains can be won', () => {
     // From a chain one letter short of a word whose only way on finishes it, the player to move loses.
     const trap = [...WORDS].find((w) => safeLetters(w.slice(0, -1)).length === 0 && isSafe(w.slice(0, -1)));
-    if (trap) expect(canWin(trap.slice(0, -1))).toBe(false);
-    // The first player can force a win with this list of words.
-    expect(canWin('')).toBe(true);
+    if (trap) expect(canWin(trap.slice(0, -1), 'you')).toBe(false);
+    // You can use any word, so you can force a win when you start, but the computer can't.
+    expect(canWin('', 'you')).toBe(true);
+    expect(canWin('', 'computer')).toBe(false);
   });
 
   it('Strong adds a winning letter when there is one', () => {
-    const { letter, sure } = bestLetter('');
+    const { letter, sure } = bestLetter('', 'you');
     expect(sure).toBe(true);
-    expect(canWin(letter)).toBe(false);
-    const s: State = { ...newGame('strong'), turn: 'computer' };
-    expect(canWin(chooseLetter(s, seededRng(1)))).toBe(false);
+    expect(canWin(letter, 'computer')).toBe(false);
+    const s: State = { ...newGame('strong'), chain: 'a', turn: 'computer' };
+    expect(canWin('a' + chooseLetter(s, seededRng(1)), 'you')).toBe(false);
+  });
+
+  it('the computer heads for everyday words, while you can use any word', () => {
+    expect(choices('h', 'you')).toContain('w'); // HWAN
+    expect(choices('h', 'computer')).not.toContain('w');
+    for (const l of [...LETTERS].filter((first) => [...WORDS].some((w) => w[0] === first && w.length > 2))) {
+      const { letter } = bestLetter(l, 'computer', seededRng(2));
+      expect([...WORDS].some((w) => w.startsWith(l + letter))).toBe(true);
+    }
+    // Once you've gone somewhere no everyday word does, the computer follows.
+    expect(choices('heavi', 'computer')).toContain('e');
   });
 
   it('with no safe letter, finishes a word if it can', () => {
     const stuck = [...WORDS].map((w) => w.slice(0, -1)).find((c) => isSafe(c) && safeLetters(c).length === 0 && WORDS.has(c + 'e'));
     if (stuck) {
-      const { letter, sure } = bestLetter(stuck);
+      const { letter, sure } = bestLetter(stuck, 'computer');
       expect(WORDS.has(stuck + letter)).toBe(true);
       expect(sure).toBe(false);
     }
-    expect(bestLetter('zzz').sure).toBe(false); // nothing starts ZZZ: any letter
+    expect(bestLetter('zzz', 'you').sure).toBe(false); // nothing starts ZZZ: any letter
   });
 
   it('Easy mostly adds a safe letter', () => {

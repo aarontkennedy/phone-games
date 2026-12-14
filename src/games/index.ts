@@ -1099,7 +1099,7 @@ export const games: GameMeta[] = [
         'Whoever starts the round taps any letter. Then you take turns, each adding one letter to the end of the chain.',
         'You lose the round if your letter finishes a word of 4 or more letters, like T-A-B-L-E.',
         'You also lose the round if your letter makes a chain that no word starts with, like T-A-B-X.',
-        'The words are everyday ones (shorter words, like CAT, don’t count). The loser’s last letter is outlined, and the line under the chain says what happened.',
+        'Only everyday words end a round (shorter words, like CAT, don’t count), but any real word keeps a chain going: HEAVI is fine, thanks to HEAVIER. The loser’s last letter is outlined, and the line under the chain says what happened.',
         'Tap <b>Next round</b> to go on. You take turns to start a round, and you start the first.',
         `<b>Easy</b> computer players pick letters loosely. <b>Strong</b> ones work the game out to the end. Change it any time with ${SETTINGS} at the top.`,
       ],
