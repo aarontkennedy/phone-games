@@ -1,0 +1,105 @@
+/* A sky 3 wide by 4 tall over a strip of ground with six cities and a launcher in the
+   middle. Rockets leave a thin trail; interceptors a dashed one; bursts are plain discs. */
+.ms {
+  --ms-rocket: #c8433a;
+  --ms-shot: #2f6fd0;
+  --ms-blast: #a0620a;
+  --ms-city: #2a7f62;
+  --ms-ruin: #6b7570;
+  --ms-ground: #8a7a5c;
+  --ms-base: #15201c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ms {
+    --ms-rocket: #f07a6e;
+    --ms-shot: #6aa5f5;
+    --ms-blast: #e8b04a;
+    --ms-city: #5cc4a3;
+    --ms-ruin: #8f9a95;
+    --ms-ground: #5a4f3a;
+    --ms-base: #eef4f1;
+  }
+}
+
+.ms-board {
+  padding: var(--space-2);
+  touch-action: none; /* taps shoot instead of scrolling or zooming */
+  cursor: crosshair;
+}
+
+.ms-field {
+  position: relative;
+  /* As wide as fits, but never so tall that the buttons go below the screen: the rest of
+     the screen (top bar, stats, status line and buttons) takes about 330px. */
+  width: min(100%, 420px, calc((100dvh - 330px) * 0.75));
+  min-width: 200px;
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  background: var(--cell-empty);
+  overflow: hidden;
+}
+
+.ms-field > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ms-ground { fill: var(--ms-ground); }
+.ms-base { fill: var(--ms-base); }
+.ms-standing { fill: var(--ms-city); }
+.ms-ruin { fill: var(--ms-ruin); }
+.ms-city .ms-ruin,
+.ms-city.down .ms-standing { display: none; }
+.ms-city.down .ms-ruin { display: inline; }
+
+/* Interceptors can't burst below this line. */
+.ms-low {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.5;
+}
+
+.ms-trail {
+  stroke: var(--ms-rocket);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.ms-rocket { fill: var(--ms-rocket); }
+
+.ms-path {
+  stroke: var(--ms-shot);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.ms-shot { fill: var(--ms-shot); }
+
+.ms-target {
+  stroke: var(--ms-shot);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ms-blast {
+  fill: var(--ms-blast);
+  opacity: 0.85;
+}
+
+.ms-aim {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+/* Sideways the field is as tall as the screen allows. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ms-field {
+    width: calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * var(--pad-y) - 2 * var(--space-2)) * 0.75);
+    min-width: 0;
+  }
+}

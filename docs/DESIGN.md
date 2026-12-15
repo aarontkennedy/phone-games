@@ -262,9 +262,9 @@ Mines teaches reasoning (Hint outlines a square the numbers prove, and the numbe
 proves it). Spades and Hearts have Hint without a Right score (card play by rules of thumb). The
 solitaires (Solitaire, Spider, Free Cells, Pyramid), the word games,
 Peg Solitaire, Cross Sums, Lights, Code Breaker, Link Up, Five Letters, Codeword, Word
-Chain, Block Puzzle and Match Three keep plain Hint buttons, which suggest a move (or a word, a
+Chain, Block Puzzle, Match Three and Bubble Shooter keep plain Hint buttons, which suggest a move (or a word, a
 square, a guess, a line, a letter, a place for a piece or a swap) rather than teach a strategy.
-The real-time games (Snake and Bricks) have no Hint.
+The real-time games (Snake, Bricks and Missile Defense) have no Hint.
 
 - **Shared:** `coach(id)` from `src/core/coach.ts` makes the Hint row and the Right score,
   saved as `${id}:accuracy`. The Hint button (light bulb) sits in its own row just above
@@ -330,18 +330,22 @@ The real-time games (Snake and Bricks) have no Hint.
 
 ### Real-time games
 
-Snake and Bricks move on their own, unlike every other game, which waits for you.
+Snake, Bricks and Missile Defense move on their own, unlike every other game, which waits for you.
 
 - **Never moves while you're away.** They pause when the app is hidden (another app, the
   screen locking) and when you leave the game, and a game you come back to is paused:
   you carry on when you're ready.
-- **You start it.** A new game waits for your first swipe or tap.
+- **You start it.** A new game waits for your first swipe or tap, and each Missile Defense
+  wave for a tap.
 - **Your pace.** Speed (Slow, Medium, Fast) is in Settings, and takes effect at once.
 - **Every gesture has buttons too:** Snake's arrows, Bricks' hold-to-move arrows and
-  Pause / Go. Arrow keys and the space bar work on a computer.
-- **Saved at each event** (food eaten, brick broken, ball lost, pause), not every frame.
-- **Timing:** Snake steps on a timer; Bricks runs on animation frames, moving the ball in
-  small slices so it can't skip through a brick. Both run under fake timers in tests.
+  Pause / Go. Arrow keys and the space bar work on a computer; in Missile Defense the
+  arrow keys move an aim and Enter shoots.
+- **Saved at each event** (food eaten, brick broken, ball lost, shot fired, city hit,
+  pause), not every frame.
+- **Timing:** Snake steps on a timer; Bricks and Missile Defense run on animation frames,
+  moving things in small slices so nothing skips through a brick or a burst. All three
+  run under fake timers in tests.
 
 ## Playing cards
 

@@ -48,6 +48,8 @@ protected list. Add to that list when you learn of a new one.
 | Match-three games (Bejeweled, Candy Crush) | Match Three (our own gem shapes, colors and scoring) | Bejeweled, Candy Crush, and their gems and candies |
 | Snake (the Nokia phone game and earlier arcade games) | Snake (a generic name for the genre) | Nibbles, Slither.io, and Nokia's look |
 | Breakout, Arkanoid | Bricks (our own layouts and look) | Breakout (Atari's), Arkanoid (Taito's), and their looks |
+| Bubble shooters (Puzzle Bobble, Bust-a-Move) | Bubble Shooter (a generic name; our own bubble marks, colors and layout) | Puzzle Bobble and Bust-a-Move (Taito's), and their characters and look |
+| Missile Command | Missile Defense (our own cities, launcher and look) | Missile Command (Atari's), and its look |
 
 ## Code and dependencies
 

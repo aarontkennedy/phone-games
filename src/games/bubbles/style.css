@@ -1,0 +1,130 @@
+/* A walled field of bubbles in offset rows, a dashed line they mustn't reach, and the
+   bubble waiting to be shot at the bottom with the next one beside it. Each kind has its
+   own mark as well as its own color, so they're told apart by mark alone too. */
+.bb {
+  --bb-0: #c8433a;
+  --bb-1: #2f6fd0;
+  --bb-2: #2a8a4a;
+  --bb-3: #a0620a;
+  --bb-4: #7a4fd0;
+  --bb-5: #c2367a;
+  --bb-mark: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bb {
+    --bb-0: #f07a6e;
+    --bb-1: #6aa5f5;
+    --bb-2: #5fcf86;
+    --bb-3: #e0a245;
+    --bb-4: #b393f5;
+    --bb-5: #f07fb5;
+    --bb-mark: #15201c;
+  }
+}
+
+.bb-board {
+  padding: var(--space-2);
+  touch-action: none; /* a drag aims instead of scrolling the page */
+  cursor: crosshair;
+}
+
+.bb-field {
+  position: relative;
+  /* As wide as fits, but never so tall that the buttons go below the screen: the rest of
+     the screen (top bar, stats, status line and buttons) takes about 340px. */
+  width: min(100%, 420px, calc((100dvh - 340px) * 320 / 440));
+  min-width: 240px;
+  aspect-ratio: 320 / 440;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  background: var(--cell-empty);
+  overflow: hidden;
+}
+
+.bb-field > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bb-k0 { fill: var(--bb-0); }
+.bb-k1 { fill: var(--bb-1); }
+.bb-k2 { fill: var(--bb-2); }
+.bb-k3 { fill: var(--bb-3); }
+.bb-k4 { fill: var(--bb-4); }
+.bb-k5 { fill: var(--bb-5); }
+
+.bb-mark { fill: var(--bb-mark); }
+
+.bb-limit {
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.bb-aim {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+}
+
+/* The next bubble: tap it to swap. */
+.bb-next {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bb-next svg {
+  width: 62%;
+  height: 62%;
+}
+
+.bb-pop { animation: bb-pop var(--dur) ease-in forwards; }
+.bb-drop { animation: bb-drop var(--dur) ease-in forwards; }
+
+@keyframes bb-pop {
+  to { transform: scale(0.3); opacity: 0; }
+}
+
+@keyframes bb-drop {
+  to { transform: translateY(120px); opacity: 0; }
+}
+
+/* Four buttons share the row: Hint, the two arrows and Shoot. */
+.bb .controls > .btn {
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+
+.bb-arrow svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bb-arrow .bb-right { transform: rotate(180deg); }
+
+/* Sideways the field is as tall as the screen allows. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .bb-field {
+    width: calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * var(--pad-y) - 2 * var(--space-2)) * 320 / 440);
+    min-width: 0;
+  }
+}

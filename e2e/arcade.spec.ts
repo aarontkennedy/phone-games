@@ -119,14 +119,58 @@ test('Bricks: a tap launches the ball, and dragging moves the paddle', async ({ 
   await expectGoodLayout(page);
 });
 
+test('Bubble Shooter: Hint aims, a tap shoots, and the next bubble swaps', async ({ page }) => {
+  await page.goto('./#/bubbles');
+  await expectGoodLayout(page);
+  await expectNoScroll(page);
+  const field = (await page.locator('[data-field]').boundingBox())!;
+  expect(field.width / 8).toBeGreaterThanOrEqual(26); // a bubble
+  const count = () => page.locator('[data-bubbles] .bb-bubble').count();
+  const before = await count();
+  await page.locator('[data-hint]').click();
+  await expect(status(page)).toHaveText(/^Hint: /);
+  if ((await status(page).textContent())!.includes('swap')) await page.locator('[data-swap]').click();
+  await page.locator('[data-shoot]').click();
+  await expect(page.locator('[data-shoot]')).toBeEnabled();
+  await expect.poll(count).not.toBe(before);
+  // Tap high on the board: aims there and shoots.
+  const after = await count();
+  await page.mouse.click(field.x + field.width * 0.2, field.y + field.height * 0.6);
+  await expect(page.locator('[data-shoot]')).toBeEnabled();
+  await expect.poll(count).not.toBe(after);
+  const next = await page.locator('[data-swap]').getAttribute('aria-label');
+  await page.locator('[data-swap]').click();
+  await expect(page.locator('[data-swap]')).not.toHaveAttribute('aria-label', next!);
+  await expectGoodLayout(page);
+});
+
+test('Missile Defense: a tap starts the wave, and taps send shots that burst', async ({ page }) => {
+  await page.goto('./#/missiles');
+  await expectGoodLayout(page);
+  await expectNoScroll(page);
+  const field = (await page.locator('[data-field]').boundingBox())!;
+  await page.mouse.click(field.x + field.width / 2, field.y + field.height / 3);
+  await expect(status(page)).toHaveText(/tap the sky/);
+  const shots = Number(await page.locator('[data-shots]').textContent());
+  await page.mouse.click(field.x + field.width * 0.3, field.y + field.height * 0.3);
+  await expect(page.locator('[data-shots]')).toHaveText(String(shots - 1));
+  await expect(page.locator('.ms-blast')).not.toHaveCount(0);
+  await expect(page.locator('.ms-rocket')).not.toHaveCount(0, { timeout: 5000 });
+  await page.locator('[data-pause]').click();
+  await expect(page.locator('[data-pause]')).toHaveText('Go');
+  await expectGoodLayout(page);
+});
+
 for (const size of [
   { name: 'iPhone SE', width: 375, height: 667 },
   { name: 'small Android', width: 360, height: 640 },
 ]) {
-  test(`Bricks fits on one screen on a ${size.name}`, async ({ page }) => {
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await page.goto('./#/bricks');
-    await expectNoScroll(page);
-    await expectGoodLayout(page);
-  });
+  for (const id of ['bricks', 'bubbles', 'missiles']) {
+    test(`${id} fits on one screen on a ${size.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.goto(`./#/${id}`);
+      await expectNoScroll(page);
+      await expectGoodLayout(page);
+    });
+  }
 }

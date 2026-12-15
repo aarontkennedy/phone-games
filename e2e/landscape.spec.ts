@@ -118,7 +118,7 @@ for (const size of SIZES) {
       await expectSideBarLayout(page);
     });
 
-    for (const id of ['tictactoe', 'fourinarow', 'checkers', 'numberplace', 'freecells', 'crazyeights', 'hotdice', 'gin', 'dominoes', 'yacht', 'reversi', 'mancala', 'hangman', 'spider', 'backgammon', 'dots', 'gofish', 'rummy', 'chess', 'videopoker', 'holdem', 'drawpoker', 'roulette', 'craps', 'paigow', 'pyramid', 'baccarat', 'shutbox', 'anagrams', 'wordsearch', 'ladder', 'wordgrid', 'pegs', 'crosssums', 'pig', 'liarsdice', 'codebreaker', 'lights', 'linkup', 'codeword', 'fiveletters', 'wordchain', 'blockpuzzle', 'matchthree', 'snake', 'bricks']) {
+    for (const id of ['tictactoe', 'fourinarow', 'checkers', 'numberplace', 'freecells', 'crazyeights', 'hotdice', 'gin', 'dominoes', 'yacht', 'reversi', 'mancala', 'hangman', 'spider', 'backgammon', 'dots', 'gofish', 'rummy', 'chess', 'videopoker', 'holdem', 'drawpoker', 'roulette', 'craps', 'paigow', 'pyramid', 'baccarat', 'shutbox', 'anagrams', 'wordsearch', 'ladder', 'wordgrid', 'pegs', 'crosssums', 'pig', 'liarsdice', 'codebreaker', 'lights', 'linkup', 'codeword', 'fiveletters', 'wordchain', 'blockpuzzle', 'matchthree', 'snake', 'bricks', 'bubbles', 'missiles']) {
       test(`${id}: board on the left, side bar on the right`, async ({ page }) => {
         await page.goto(`./#/${id}`);
         await expectSideBarLayout(page);

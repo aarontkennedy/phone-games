@@ -52,6 +52,8 @@ const GAMES = [
   { id: 'matchthree', title: 'Match Three' },
   { id: 'snake', title: 'Snake' },
   { id: 'bricks', title: 'Bricks' },
+  { id: 'bubbles', title: 'Bubble Shooter' },
+  { id: 'missiles', title: 'Missile Defense' },
   { id: 'pig', title: 'Pig' },
   { id: 'liarsdice', title: 'Liar’s Dice' },
   { id: 'craps', title: 'Craps' },

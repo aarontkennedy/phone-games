@@ -500,3 +500,19 @@ export const bricksIcon = svg(
     .flatMap((r) => [0, 1, 2].map((c) => `<rect x="${4 + c * 14}" y="${4 + r * 7}" width="12" height="5" rx="1" fill="${['#c8433a', '#a0620a', '#2f6fd0'][r]}"/>`))
     .join('') + `<circle cx="28" cy="32" r="3.5" fill="#46524d"/><rect x="12" y="40" width="20" height="4" rx="2" fill="#2a7f62"/>`,
 );
+
+/** A cluster of bubbles at the top, and one on its way up to them. */
+export const bubblesIcon = svg(
+  [
+    [9, 8, '#c8433a'], [21, 8, '#2f6fd0'], [33, 8, '#c8433a'], [15, 18, '#2a7f62'], [27, 18, '#a0620a'],
+  ]
+    .map(([x, y, fill]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}"/>`)
+    .join('') +
+    `<circle cx="30" cy="31" r="5.5" fill="#2f6fd0"/><circle cx="24" cy="42" r="2" fill="#46524d"/><circle cx="27" cy="37" r="1.5" fill="#46524d"/>`,
+);
+
+/** A rocket's trail coming down, a burst, and a city on the ground. */
+export const missilesIcon = svg(
+  `<path d="M6 4L20 26" stroke="#c8433a" stroke-width="2.5" stroke-linecap="round"/><circle cx="34" cy="14" r="9" fill="#a0620a"/>` +
+    `<rect x="2" y="42" width="44" height="4" fill="#8a7a5c"/><path d="M8 42v-8h5v-4h4v12zM28 42v-10h4v-4h5v6h4v8z" fill="#2a7f62"/>`,
+);

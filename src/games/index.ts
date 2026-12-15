@@ -1,7 +1,7 @@
 import type { GameMeta } from '../core/game';
 import { BULB_ICON, ERASE_ICON, NEW_GAME, SETTINGS, inlineIcon } from '../core/icons';
 import { chartHtml as blackjackChart } from './blackjack/strategy';
-import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon, fiveLettersIcon, codewordIcon, wordChainIcon, blockPuzzleIcon, matchThreeIcon, snakeIcon, bricksIcon } from './icons';
+import { cardsIcon, checkersIcon, chipIcon, diceIcon, discsIcon, dominoIcon, eightIcon, fanIcon, freeCellsIcon, gridIcon, heartIcon, mineIcon, numberGridIcon, pairIcon, pegboardIcon, reversiIcon, spadeIcon, tilesIcon, yachtIcon, mancalaIcon, hangmanIcon, spiderIcon, backgammonIcon, dotsIcon, fishIcon, runIcon, knightIcon, videoPokerIcon, holdemIcon, drawPokerIcon, rouletteIcon, crapsIcon, paiGowIcon, shutBoxIcon, baccaratIcon, pyramidIcon, ladderIcon, anagramsIcon, wordSearchIcon, wordGridIcon, pegsIcon, crossSumsIcon, pigIcon, liarsDiceIcon, lightsIcon, codeBreakerIcon, linkUpIcon, fiveLettersIcon, codewordIcon, wordChainIcon, blockPuzzleIcon, matchThreeIcon, snakeIcon, bricksIcon, bubblesIcon, missilesIcon } from './icons';
 
 // Add new games here. Each one is code-split and only loaded when opened.
 // Titles must pass the naming rules in docs/LEGAL.md; icons must be flat SVG (docs/DESIGN.md).
@@ -1347,5 +1347,57 @@ export const games: GameMeta[] = [
       ],
     },
     load: () => import('./bricks'),
+  },
+  {
+    id: 'bubbles',
+    title: 'Bubble Shooter',
+    description: 'Aim, shoot, pop three',
+    icon: bubblesIcon,
+    category: 'arcade',
+    howToPlay: {
+      goal: 'Clear the bubbles hanging from the top by shooting more at them, before they reach the dashed line at the bottom.',
+      steps: [
+        'Touch the board to aim: a dotted line shows where the bubble at the bottom will go, bouncing off the sides. Let go to shoot. Or turn the aim with the arrow buttons and tap <b>Shoot</b>.',
+        'The bubble sticks where it touches the others. Three or more of one kind touching pop, and score 10 points each.',
+        'Bubbles left hanging from nothing once the others pop fall, and score 20 points each.',
+        'Each kind has its own color and its own mark (circle, square, diamond, triangle, hexagon or cross).',
+        'The bubble beside the one waiting is the next. Tap it to swap the two.',
+        'Shots that pop nothing count as misses: after a few, every bubble moves down a row and a new row comes in at the top. The line under the board says how many misses are left.',
+        'Clear every bubble for 100 points and the next level, which starts fuller, with more kinds and fewer misses allowed. The game is over when a bubble reaches the dashed line.',
+        `Stuck? Tap ${HINT}: it points the aim at the shot that pops the most, and says when to swap first. <b>Best</b> is your highest score.`,
+      ],
+      tips: [
+        'Aim for the bubbles holding others up: everything under them falls, for double points.',
+        'Bounce shots off the sides to reach gaps you can’t hit straight on.',
+        'Swap when the next bubble fits better, and keep the waiting one for later.',
+      ],
+    },
+    load: () => import('./bubbles'),
+  },
+  {
+    id: 'missiles',
+    title: 'Missile Defense',
+    description: 'Burst the rockets, save the cities',
+    icon: missilesIcon,
+    category: 'arcade',
+    howToPlay: {
+      goal: 'Rockets fall from the sky toward your six cities. Burst them in the air before they land.',
+      steps: [
+        'Tap the board to start each wave. Rockets then come down from the top, each heading for a city.',
+        'Tap the sky to send a shot from the launcher in the middle. It flies to where you tapped and bursts there.',
+        'A rocket that flies into a burst is destroyed, scoring 25 points, and bursts too: one good shot can set off a chain.',
+        'Bursts take a moment to grow, so tap a little ahead of a rocket, where it will be. Shots can’t burst below the dotted line near the ground.',
+        '<b>Shots</b> shows how many you have left this wave. A rocket that lands destroys its city.',
+        'At the end of each wave every city still standing scores 100 points, and every shot left 5. Every third wave rebuilds a lost city. Each wave has more rockets, a little faster.',
+        'The game is over when every city is gone. <b>Pause</b> stops everything, and <b>Go</b> carries on. It pauses by itself when you leave the game.',
+        `Choose the rockets’ speed (Slow, Medium or Fast) any time with ${SETTINGS} at the top. <b>Best</b> is your highest score.`,
+      ],
+      tips: [
+        'One burst can catch two rockets close together: wait for them to meet.',
+        'Shoot high when you can. Low rockets leave little time to fix a miss.',
+        'Don’t spend every shot on one rocket: there are only a few spare each wave.',
+      ],
+    },
+    load: () => import('./missiles'),
   },
 ];
