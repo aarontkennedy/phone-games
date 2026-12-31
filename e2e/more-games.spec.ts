@@ -434,6 +434,22 @@ test('Link Up: drag a line from a number, and Hint draws one', async ({ page }) 
   await expectGoodLayout(page);
 });
 
+test('Link Up: the Solved! card covers the numbers', async ({ page }) => {
+  await page.goto('./#/linkup');
+  const hint = page.locator('[data-hint]');
+  while (await hint.isEnabled()) await hint.click();
+  await expect(page.locator('.overlay h2')).toHaveText('Solved!');
+  const onTop = await page.locator('.nl-end').evaluateAll((discs) =>
+    discs.map((d) => {
+      const r = d.getBoundingClientRect();
+      return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.overlay');
+    }),
+  );
+  expect(onTop.every(Boolean)).toBe(true);
+  await page.locator('.overlay .btn').click();
+  await expect(page.locator('.overlay')).toBeHidden();
+});
+
 test('Five Letters: type a guess, get it marked, and Hint types the next', async ({ page }) => {
   await page.goto('./#/fiveletters');
   await expectGoodLayout(page);
