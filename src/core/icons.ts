@@ -28,12 +28,17 @@ export const NEW_GAME = inlineIcon(NEW_ICON, 'New game');
 export const SETTINGS = inlineIcon(GEAR_ICON, 'Settings');
 
 /**
- * Draws `{new}` in an element's text as the New game icon. Call it after setting the
- * text with textContent; the rest stays plain (escaped) text, so nothing can inject markup.
+ * Turns `{new:Label}` in a status line into a button that starts a new game, so the player
+ * taps it right there instead of looking for New game at the top. It works by tapping the
+ * game's own New button, so it asks first when that button would. Call it after setting
+ * the text with textContent; the rest stays plain (escaped) text, so nothing can inject markup.
  */
-export function showIcons(el: HTMLElement): void {
+export function showNewButton(el: HTMLElement): void {
   const text = el.textContent ?? '';
-  if (!text.includes('{new}')) return;
+  if (!text.includes('{new:')) return;
   const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  el.innerHTML = escaped.replace(/\{new\}/g, NEW_GAME);
+  el.innerHTML = escaped.replace(/\{new:([^}]+)\}/g, '<button class="btn inline-new" type="button">' + NEW_ICON + '$1</button>');
+  for (const btn of el.querySelectorAll('.inline-new')) {
+    btn.addEventListener('click', () => document.querySelector<HTMLButtonElement>('[data-new]')?.click());
+  }
 }

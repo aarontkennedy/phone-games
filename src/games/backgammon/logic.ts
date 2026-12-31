@@ -214,6 +214,20 @@ export function undoTurn(s: State): State | null {
   return s.turnStart;
 }
 
+/** Whether the other side has a checker within 12 points behind point `i`, or on the bar. */
+const inReach = (s: State, side: Side, i: number) =>
+  s.bar[other(side)] > 0 || s.points.some((m, j) => theirs(m, side) && (side === 0 ? j > i : j < i) && Math.abs(j - i) <= 12);
+
+/** `side`'s lone checkers the other side could hit. */
+const blotsInReach = (s: State, side: Side) => s.points.filter((n, i) => n * sign(side) === 1 && inReach(s, side, i)).length;
+
+/** Whether any checker can still hit one of the other side's: if not, it's a race. */
+function contact(s: State): boolean {
+  if (s.bar[0] || s.bar[1]) return true;
+  const yourFarthest = s.points.reduce((far, n, i) => (n > 0 ? i : far), -1);
+  return s.points.some((n, i) => n < 0 && i < yourFarthest);
+}
+
 /** How good a position is for `side`: race lead, made points, and fewer blots in reach. */
 export function evaluate(s: State, side: Side): number {
   let score = (pips(s, other(side)) - pips(s, side)) + 12 * (s.off[side] - s.off[other(side)]) + 15 * (s.bar[other(side)] - s.bar[side]);
@@ -221,11 +235,8 @@ export function evaluate(s: State, side: Side): number {
     if (!mine(n, side)) return;
     const home = side === 0 ? i <= 5 : i >= 18;
     if (Math.abs(n) >= 2) score += home ? 6 : 3;
-    else {
-      // A blot the other side could hit: worse the closer their checkers are.
-      const threats = s.points.some((m, j) => theirs(m, side) && (side === 0 ? j > i : j < i) && Math.abs(j - i) <= 12) || s.bar[other(side)] > 0;
-      if (threats) score -= side === 0 ? 4 + (23 - i) / 4 : 4 + i / 4;
-    }
+    // A blot the other side could hit: worse the closer their checkers are.
+    else if (inReach(s, side, i)) score -= side === 0 ? 4 + (23 - i) / 4 : 4 + i / 4;
   });
   return score;
 }
@@ -246,6 +257,48 @@ export function chooseTurn(s: State, rng: Rng = Math.random): Move[] {
     if (v > bestScore) [best, bestScore] = [q, v];
   }
   return best;
+}
+
+/** A point's number as you see it on the board: your home is 1 to 6. */
+const pointNumber = (to: From | To) => (to === 'bar' ? 'the bar' : to === 'off' ? 'off' : String(to + 1));
+
+export interface TurnAdvice {
+  /** The rest of this turn, in order. */
+  moves: Move[];
+  /** "13 to 7, 8 to 7" */
+  text: string;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/**
+ * Hint for your turn: the Strong computer's way to play the dice you have left, and the
+ * strategy behind it, whatever level the computer is playing at.
+ */
+export function advise(s: State): TurnAdvice | null {
+  if (s.result !== null || !legalMoves(s).length) return null;
+  const side = s.turn;
+  const them = other(side);
+  const moves = chooseTurn({ ...s, level: 'strong' });
+  const end = moves.reduce(apply, s);
+  const text = moves.map((m) => `${pointNumber(m.from)} to ${pointNumber(m.to)}`).join(', ');
+  if (!contact(s)) {
+    const why = end.off[side] > s.off[side] ? 'It’s a race now (no checker can be hit), so bear off whenever you can.' : 'It’s a race now (no checker can be hit), so bring everything home as quickly as you can, then bear off.';
+    return { moves, text, why: `${why} You have ${pips(s, side)} pips to go; the computer has ${pips(s, them)}.` };
+  }
+  const made = end.points.findIndex((n, i) => n * sign(side) >= 2 && s.points[i] * sign(side) < 2 && (side === 0 ? i <= 6 : i >= 17));
+  const backBefore = s.points.reduce((t, n, i) => t + (mine(n, side) && (side === 0 ? i >= 18 : i <= 5) ? Math.abs(n) : 0), 0);
+  const backAfter = end.points.reduce((t, n, i) => t + (mine(n, side) && (side === 0 ? i >= 18 : i <= 5) ? Math.abs(n) : 0), 0);
+  const others = sequences(s).map((q) => blotsInReach(q.reduce(apply, s), side));
+  const reasons: [string, string][] = [];
+  if (end.bar[them] > s.bar[them]) reasons.push(['hits the computer’s lone checker', 'A hit checker goes back to the start, and the computer can’t move anything else until it comes back in.']);
+  if (made >= 0) reasons.push([`makes your ${pointNumber(made)}-point`, 'Two checkers on a point are safe, and a point near home blocks the computer’s back checkers.']);
+  if (!blotsInReach(end, side) && Math.max(...others) > 0) reasons.push(['leaves no lone checker the computer can hit', 'A lone checker (a blot) can be hit and sent back to the start.']);
+  if (backAfter < backBefore) reasons.push(['runs a back checker out of the computer’s home', 'Checkers left far behind are the easiest for the computer to trap.']);
+  if (end.off[side] > s.off[side]) reasons.push([`bears off ${end.off[side] - s.off[side]}`, 'Every checker off is one fewer to bring home.']);
+  if (!reasons.length) return { moves, text, why: 'It keeps the best balance of racing ahead, holding points, and not leaving lone checkers where they can be hit.' };
+  const said = reasons.slice(0, 2).map(([r]) => r).join(' and ');
+  return { moves, text, why: `It ${said}. ${reasons[0][1]}` };
 }
 
 export function isValidState(s: unknown): s is State {

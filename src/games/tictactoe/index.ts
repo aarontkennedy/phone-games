@@ -1,3 +1,4 @@
+import { showNewButton } from '../../core/icons';
 import { load, save } from '../../core/storage';
 import { confirmNew, levelSetting, settingsHtml } from '../../core/ui';
 import { chooseMove, isValidState, move, newGame, newRound, type Level, type Mark, type State } from './logic';
@@ -63,14 +64,15 @@ export function mount(container: HTMLElement): () => void {
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
     statusEl.textContent =
       state.result === 'X'
-        ? 'You win! Tap New for another round.'
+        ? 'You win! {new:Play again}'
         : state.result === 'O'
-          ? 'The computer wins. Tap New for another round.'
+          ? 'The computer wins. {new:Play again}'
           : state.result === 'draw'
-            ? 'It’s a tie. Tap New for another round.'
+            ? 'It’s a tie. {new:Play again}'
             : state.turn === 'X'
               ? 'Your turn: you’re X. Get three in a row.'
               : 'The computer is thinking…';
+    showNewButton(statusEl);
   }
 
   boardEl.addEventListener('click', (e) => {

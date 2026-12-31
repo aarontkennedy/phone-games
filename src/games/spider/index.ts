@@ -1,5 +1,5 @@
 import { cardBack, cardFace, cardSlot } from '../../core/card-view';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { cardName, type Card } from '../../core/cards';
 import { load, save } from '../../core/storage';
 import { formatTime } from '../../core/time';
@@ -149,7 +149,7 @@ export function mount(container: HTMLElement): () => void {
         (isStuck(state, history)
           ? stuckText(isStuck(state))
           : `Build runs from King down to Ace in one suit. Tap a card to move it.${bestText}`);
-    showIcons(statusEl);
+    showNewButton(statusEl);
     if (state.won) showOverlay(boardEl, 'You win!', [['New game', () => startNew(state.suits)]]);
     else hideOverlay(boardEl);
     fitColumns();

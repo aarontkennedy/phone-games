@@ -1,7 +1,8 @@
+import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { confirmNew, levelSetting, settingsHtml } from '../../core/ui';
-import { CHECKERS, chooseTurn, isValidState, legalMoves, move, newGame, newRound, roll, undoTurn, type From, type Level, type Move, type State } from './logic';
+import { CHECKERS, advise, chooseTurn, isValidState, legalMoves, move, newGame, newRound, roll, undoTurn, type From, type Level, type Move, type State } from './logic';
 import './style.css';
 
 const STATE_KEY = 'backgammon:state';
@@ -37,7 +38,7 @@ export function mount(container: HTMLElement): () => void {
       </div>
       <div class="board-frame bg-board" data-board></div>
       <p class="status-line" data-status aria-live="polite"></p>
-      <div class="controls">
+      <div class="controls" data-controls>
         <div class="bg-dice" data-dice></div>
         <button class="btn" data-roll>Roll</button>
         <button class="btn secondary" data-undo>Undo</button>
@@ -47,12 +48,17 @@ export function mount(container: HTMLElement): () => void {
   const boardEl = container.querySelector<HTMLElement>('[data-board]')!;
   const statusEl = container.querySelector<HTMLElement>('[data-status]')!;
   const diceEl = container.querySelector<HTMLElement>('[data-dice]')!;
+  const controlsEl = container.querySelector<HTMLElement>('[data-controls]')!;
+  /** Hint: the Strong computer's way to play your roll and why, without a Right score,
+   *  since it's strategy by rules of thumb (src/core/coach.ts). Asked once per roll. */
+  const coaching = coach('backgammon');
   const rollBtn = container.querySelector<HTMLButtonElement>('[data-roll]')!;
   const undoBtn = container.querySelector<HTMLButtonElement>('[data-undo]')!;
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
 
   function update(next: State | null) {
     if (!next) return;
+    if (next.turn !== state.turn || next.result !== state.result || (next.dice.length && !state.dice.length)) coaching.asked = false;
     state = next;
     selected = null;
     save(STATE_KEY, state);
@@ -82,31 +88,34 @@ export function mount(container: HTMLElement): () => void {
     return `<span class="bg-stack${top ? ' top' : ''}">${stack.join('')}</span>`;
   }
 
-  function cell(id: From | 'off', content: string, cls: string, label: string, moves: Move[]): string {
+  function cell(id: From | 'off', content: string, cls: string, label: string, moves: Move[], hinted: Move | undefined): string {
+    const hint = hinted && (hinted.from === id || hinted.to === id) ? ' hint' : '';
     const isSource = moves.some((m) => m.from === id);
     const isTarget = selected !== null && moves.some((m) => m.from === selected && m.to === id);
     const classes = [cls, isSource ? 'source' : '', isTarget ? 'target' : '', selected === id ? 'selected' : ''].filter(Boolean).join(' ');
     const tappable = isSource || isTarget;
-    return `<div class="${classes}" data-pt="${id}" role="button" aria-label="${label}" ${tappable ? 'tabindex="0"' : 'aria-disabled="true"'}>${content}</div>`;
+    return `<div class="${classes}${hint}" data-pt="${id}" role="button" aria-label="${label}" ${tappable ? 'tabindex="0"' : 'aria-disabled="true"'}>${content}</div>`;
   }
 
   function render() {
     const moves = mineNow();
+    const tip = moves.length && coaching.asked ? advise(state) : null;
+    const hinted = tip?.moves[0];
     const point = (i: number, top: boolean) => {
       const n = state.points[i];
       const who = n > 0 ? 'yours' : 'the computer’s';
       const label = `Point ${i + 1}: ${n ? `${Math.abs(n)} ${who}` : 'empty'}`;
-      return cell(i, checkers(n, top), `bg-pt ${top ? 'top' : 'bottom'} ${i % 2 ? 'a' : 'b'}`, label, moves);
+      return cell(i, checkers(n, top), `bg-pt ${top ? 'top' : 'bottom'} ${i % 2 ? 'a' : 'b'}`, label, moves, hinted);
     };
     const bar = (side: 0 | 1) => {
       const n = state.bar[side];
       const label = `${side === 0 ? 'Your' : 'Computer’s'} checkers on the bar: ${n}`;
-      return side === 0 ? cell('bar', checkers(n, false), 'bg-bar bottom', label, moves) : `<div class="bg-bar top" role="img" aria-label="${label}">${checkers(-n, true)}</div>`;
+      return side === 0 ? cell('bar', checkers(n, false), 'bg-bar bottom', label, moves, hinted) : `<div class="bg-bar top" role="img" aria-label="${label}">${checkers(-n, true)}</div>`;
     };
     const off = (side: 0 | 1) => {
       const label = `${side === 0 ? 'Yours' : 'Computer’s'} borne off: ${state.off[side]} of ${CHECKERS}`;
       const content = `<b>${state.off[side]}</b>`;
-      return side === 0 ? cell('off', content, 'bg-off bottom', label, moves) : `<div class="bg-off top" role="img" aria-label="${label}">${content}</div>`;
+      return side === 0 ? cell('off', content, 'bg-off bottom', label, moves, hinted) : `<div class="bg-off top" role="img" aria-label="${label}">${content}</div>`;
     };
     const range = (a: number, b: number) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a < b ? a + k : a - k));
     boardEl.innerHTML =
@@ -122,20 +131,22 @@ export function mount(container: HTMLElement): () => void {
         return die(d, k < 0);
       })
       .join('');
+    controlsEl.querySelector('.coach')?.remove();
+    if (moves.length) controlsEl.insertAdjacentHTML('afterbegin', coaching.html(tip ? `Best: <b>${tip.text}</b>. ${tip.why}` : ''));
     rollBtn.disabled = !(state.result === null && state.turn === 0 && !state.dice.length);
     undoBtn.disabled = state.turn !== 0 || !undoTurn(state);
     container.querySelector('[data-you]')!.textContent = String(state.tally.you);
     container.querySelector('[data-computer]')!.textContent = String(state.tally.computer);
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
     statusEl.textContent = statusText();
-    showIcons(statusEl);
+    showNewButton(statusEl);
   }
 
   function statusText(): string {
     const rolled = state.lastRoll.length ? `${state.lastRoll[0]} and ${state.lastRoll[1]}` : '';
     if (state.result !== null) {
       const who = state.result === 0 ? 'You win' : 'The computer wins';
-      return `${who}${state.gammon ? ' a gammon, worth 2' : ''}! Tap {new} for another game.`;
+      return `${who}${state.gammon ? ' a gammon, worth 2' : ''}! {new:Play again}`;
     }
     if (state.turn === 1) return note + (state.dice.length ? `The computer rolled ${rolled}…` : 'The computer is rolling…');
     if (!state.dice.length) return state.lastRoll.length ? 'Your turn: tap Roll.' : 'Your turn: tap Roll. You move counter-clockwise, toward your home at the bottom right.';
@@ -153,6 +164,12 @@ export function mount(container: HTMLElement): () => void {
     if (chosen) return update(move(state, chosen));
     if (id !== 'off' && moves.some((m) => m.from === id)) selected = selected === id ? null : id;
     else selected = null;
+    render();
+  });
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
+    selected = null;
     render();
   });
   rollBtn.addEventListener('click', () => {

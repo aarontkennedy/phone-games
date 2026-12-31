@@ -100,5 +100,5 @@ export function levelSetting(label = 'Computer player'): string {
  */
 export function stuckText(noMoveAtAll: boolean): string {
   const why = noMoveAtAll ? 'No moves left.' : 'No new moves left: every move goes back to a position you’ve had.';
-  return `${why} Tap Undo to try another way, or {new} for a new deal.`;
+  return `${why} Tap Undo to try another way, or {new:New deal}`;
 }

@@ -1,6 +1,6 @@
 import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { confirmNew, settingRow, settingsHtml } from '../../core/ui';
 import {
   LEVELS,
@@ -206,9 +206,9 @@ export function mount(container: HTMLElement): () => void {
       state.status === 'won'
         ? `Cleared in ${Math.floor(state.elapsed / 1000)}s!${bestText}`
         : lost
-          ? 'Boom! Tap {new} to try again.'
+          ? 'Boom! {new:Try again}'
           : `Tap to dig. Long-press to flag.${bestText}`;
-    showIcons(statusEl);
+    showNewButton(statusEl);
   }
 
   // --- Input: tap to dig, long-press (or right-click) to flag ---

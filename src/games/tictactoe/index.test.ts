@@ -50,7 +50,7 @@ describe('Tic-tac-toe screen', () => {
   it('shows a win, a loss and a draw, then starts a new round', () => {
     const won = setup(at('XX.OO....'));
     won.cell(2).click();
-    expect(won.status()).toBe('You win! Tap New for another round.');
+    expect(won.status()).toBe('You win! Play again');
     expect(won.cell(0).classList.contains('win')).toBe(true);
     expect(won.$('[data-you]').textContent).toBe('1');
     won.$('[data-new]').click();
@@ -59,12 +59,12 @@ describe('Tic-tac-toe screen', () => {
 
     const lost = setup(at('XX.OO.X..', { turn: 'O' }));
     vi.advanceTimersByTime(AI_DELAY);
-    expect(lost.status()).toBe('The computer wins. Tap New for another round.');
+    expect(lost.status()).toBe('The computer wins. Play again');
     document.body.replaceChildren();
 
     const drawn = setup(at('XOXXOOOX.', { tally: { you: 0, computer: 0, draws: 1 } }));
     drawn.cell(8).click();
-    expect(drawn.status()).toBe('It’s a tie. Tap New for another round.');
+    expect(drawn.status()).toBe('It’s a tie. Play again');
     expect(drawn.$('[data-ties]').textContent).toBe('2');
   });
 

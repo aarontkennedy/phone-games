@@ -6,7 +6,7 @@
 // difference. Gin (no deadwood) scores 25 more and allows no lay-offs; being undercut
 // (the defender ties or beats the knocker) gives the defender 25 more. If the stock gets
 // down to 2 cards, the hand is a draw. Pure functions: actions return a new State, or null.
-import { SUITS, isCard, isFullDeck, sameCard, shuffledDeck, type Card } from '../../core/cards';
+import { SUITS, cardName, isCard, isFullDeck, sameCard, shuffledDeck, type Card } from '../../core/cards';
 import { randomInt, type Rng } from '../../core/random';
 
 export type Level = 'easy' | 'strong';
@@ -260,6 +260,36 @@ export function applyTurn(s: State, p: Player, t: Turn): State | null {
   if (t.action === 'stock') return drawStock(s, p);
   if (t.action === 'pile') return drawDiscard(s, p);
   return discard(s, p, t.card, t.knock);
+}
+
+export interface Advice {
+  turn: Turn;
+  /** What to do and why, as a rule of thumb a newer player can use again (HTML). */
+  text: string;
+}
+
+const named = (c: Card) => cardName(c).replace(/^(Ace|Jack|Queen|King)/, (w) => w.toLowerCase());
+
+/** Hint for `p`'s decision: the Strong computer's draw or discard, and why. */
+export function advise(s: State, p: Player): Advice | null {
+  if (s.turn !== p || (s.phase !== 'draw' && s.phase !== 'discard')) return null;
+  const turn = chooseTurn({ ...s, level: 'strong' }, p);
+  const hand = s.hands[p];
+  if (s.phase === 'draw') {
+    const top = s.discard.at(-1)!;
+    const now = deadwood(hand);
+    const after = Math.min(...hand.map((c) => deadwood([...hand, top].filter((x) => !sameCard(x, c)))));
+    return turn.action === 'pile'
+      ? { turn, text: `Take the <b>${named(top)}</b> from the pile: with it, you can bring your deadwood down from ${now} to ${after}.` }
+      : { turn, text: `<b>Draw from the deck.</b> The ${named(top)} wouldn’t lower your deadwood, and taking it would show the computer what you’re collecting.` };
+  }
+  const t = turn as Extract<Turn, { action: 'discard' }>;
+  const left = deadwood(hand.filter((c) => !sameCard(c, t.card)));
+  const card = `<b>${named(t.card)}</b>`;
+  if (t.knock && left === 0) return { turn, text: `Discard the ${card} and knock: every card left is in a meld, so it’s gin, worth a ${GIN_BONUS}-point bonus.` };
+  if (t.knock) return { turn, text: `Discard the ${card} and knock: that leaves ${left} deadwood, ${KNOCK_AT} or less. Knocking early catches the computer with more.` };
+  const high = value(t.card) >= 8 && bestMelds(hand).deadwood.some((c) => sameCard(c, t.card));
+  return { turn, text: `Discard the ${card}: it leaves ${left} deadwood, the least you can have.${high ? ' High cards that fit no meld cost the most if the computer knocks.' : ''}` };
 }
 
 export function isValidState(s: unknown): s is State {

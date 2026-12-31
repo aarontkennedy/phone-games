@@ -73,3 +73,10 @@ button.mc-pit:not(:disabled) {
   outline: 3px solid var(--text);
   outline-offset: 1px;
 }
+
+/* Hint: the pit the Strong computer would play, in the marker color, so it isn't taken
+   for the pit just played. */
+.mc-pit.hint {
+  outline: 4px dashed var(--highlight);
+  outline-offset: 1px;
+}

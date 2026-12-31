@@ -1,4 +1,5 @@
 import { cardBack, cardFace, cardSlot } from '../../core/card-view';
+import { coach } from '../../core/coach';
 import { cardId, cardName, sameCard, type Card } from '../../core/cards';
 import { sortHand } from '../../core/tricks';
 import { load, save } from '../../core/storage';
@@ -8,6 +9,7 @@ import { showOverlay, hideOverlay, confirmNew, levelSetting, settingsHtml } from
 import {
   GAME_POINTS,
   KNOCK_AT,
+  advise,
   applyTurn,
   bestMelds,
   canKnockWith,
@@ -61,13 +63,17 @@ export function mount(container: HTMLElement): () => void {
       <div class="board-frame gin-table" data-board></div>
       <p class="status-line" data-status aria-live="polite"></p>
       ${RECENT_HTML}
-      <div class="controls">
+      <div class="controls" data-controls>
         <button class="btn secondary" data-knock aria-pressed="false">Knock</button>
       </div>
     </div>${settingsHtml(levelSetting())}`;
 
   const boardEl = container.querySelector<HTMLElement>('[data-board]')!;
   const knockBtn = container.querySelector<HTMLButtonElement>('[data-knock]')!;
+  const controlsEl = container.querySelector<HTMLElement>('[data-controls]')!;
+  /** Hint: the Strong computer's draw or discard and why, without a Right score, since
+   *  it's strategy by rules of thumb (src/core/coach.ts). */
+  const coaching = coach('gin');
   const statusEl = container.querySelector<HTMLElement>('[data-status]')!;
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
   const recent = recentMoves(container, 'gin');
@@ -75,6 +81,7 @@ export function mount(container: HTMLElement): () => void {
   function update(next: State | null) {
     if (!next) return;
     recent.add(moveText(state, next));
+    if (next.phase !== state.phase || next.turn !== state.turn) coaching.asked = false;
     state = next;
     knocking = false;
     save(STATE_KEY, state);
@@ -108,8 +115,11 @@ export function mount(container: HTMLElement): () => void {
     const theirs = done
       ? arranged(state.hands[1]).order.map((c) => cardFace(c)).join('')
       : state.hands[1].map(() => cardBack()).join('');
+    const deciding = myDraw() || myDiscard();
+    const tip = deciding && coaching.asked ? advise(state, 0) : null;
+    const hint = (action: string) => (tip?.turn.action === action ? 'hint' : '');
     const top = state.discard.at(-1);
-    const pile = top ? cardFace(top, { button: myDraw(), attrs: 'data-pile' }) : cardSlot();
+    const pile = top ? cardFace(top, { button: myDraw(), attrs: 'data-pile', className: hint('pile') }) : cardSlot();
     const { order, loose } = arranged(state.hands[0]);
     const playable = myDiscard()
       ? state.hands[0].filter((c) => !(state.taken && sameCard(c, state.taken)) && (!knocking || canKnockWith(state, 0, c)))
@@ -117,12 +127,14 @@ export function mount(container: HTMLElement): () => void {
     boardEl.innerHTML = `
       <div class="gin-row"><span>Computer${state.dealer === 1 ? ' · dealer' : ''}</span><div class="gin-fan${done ? ' open' : ''}">${theirs}</div></div>
       <div class="gin-row gin-piles">
-        <div><span>Deck ${state.stock.length}</span>${cardBack({ button: myDraw(), attrs: 'data-stock', label: 'Draw from the deck' })}</div>
+        <div><span>Deck ${state.stock.length}</span>${cardBack({ button: myDraw(), attrs: 'data-stock', label: 'Draw from the deck', className: hint('stock') })}</div>
         <div><span>Pile</span>${pile}</div>
       </div>
-      ${handHtml(order, { playable, marked: { loose }, keepOrder: true })}`;
+      ${handHtml(order, { playable, marked: { loose, hint: tip?.turn.action === 'discard' ? [tip.turn.card] : [] }, keepOrder: true })}`;
     container.querySelectorAll<HTMLElement>('[data-score]').forEach((el, p) => (el.textContent = String(state.scores[p])));
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
+    controlsEl.querySelector('.coach')?.remove();
+    if (deciding) controlsEl.insertAdjacentHTML('afterbegin', coaching.html(tip ? `Best: ${tip.text}` : ''));
     knockBtn.hidden = !canKnock();
     knockBtn.setAttribute('aria-pressed', String(knocking));
     statusEl.textContent = statusText(loose);
@@ -168,6 +180,11 @@ export function mount(container: HTMLElement): () => void {
     if (el.hasAttribute('data-pile')) return update(drawDiscard(state, 0));
     const c = state.hands[0].find((h) => cardId(h) === el.dataset.card)!;
     update(discard(state, 0, c, knocking));
+  });
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
+    render();
   });
   knockBtn.addEventListener('click', () => {
     knocking = !knocking;

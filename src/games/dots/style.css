@@ -50,6 +50,12 @@
   border-left: 2px dashed var(--db-guide);
 }
 
+/* Hint: the line the Strong computer would draw, a thick orange dash. */
+.db-line.hint::before {
+  border-color: var(--highlight);
+  border-width: 5px;
+}
+
 .db-line.drawn {
   cursor: default;
 }

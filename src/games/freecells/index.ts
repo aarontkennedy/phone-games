@@ -1,5 +1,5 @@
 import { cardFace, cardSlot, suitSvg } from '../../core/card-view';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { SUITS, cardName, suitName } from '../../core/cards';
 import { load, save } from '../../core/storage';
 import { formatTime } from '../../core/time';
@@ -95,7 +95,7 @@ export function mount(container: HTMLElement): () => void {
         (isStuck(state, history)
           ? stuckText(isStuck(state))
           : `Tap a card to move it. The four spaces on the left hold one card each.${bestText}`);
-    showIcons(statusEl);
+    showNewButton(statusEl);
     if (hint) {
       const src = hint.src;
       boardEl.querySelector(src.from === 'cell' ? `[data-src="cell:${src.i}"]` : `[data-src="col:${src.col}:${src.index}"]`)?.classList.add('hint');

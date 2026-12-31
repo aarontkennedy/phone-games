@@ -160,6 +160,52 @@ export function chooseColumn(s: State, rng: Rng = Math.random): number {
   return best;
 }
 
+/** Columns where `p` would get four in a row by dropping a disc now. */
+function winningColumns(board: (Disc | null)[], p: Disc): number[] {
+  return open(board).filter((c) => {
+    const b = board.slice();
+    const idx = landingRow(b, c) * COLS + c;
+    b[idx] = p;
+    return !!lineThrough(b, idx);
+  });
+}
+
+export interface Advice {
+  col: number;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/**
+ * Hint for whoever's turn it is: the Strong computer's column, and the idea behind it,
+ * whatever level the computer is playing at.
+ */
+export function advise(s: State): Advice | null {
+  if (s.result !== null || !open(s.board).length) return null;
+  const me = s.turn;
+  const them: Disc = me === 0 ? 1 : 0;
+  const col = chooseColumn({ ...s, level: 'strong' });
+  const after = s.board.slice();
+  after[landingRow(after, col) * COLS + col] = me;
+  const givesWin = (c: number) => {
+    const b = s.board.slice();
+    b[landingRow(b, c) * COLS + c] = me;
+    return winningColumns(b, them).length > 0;
+  };
+  const avoid = open(s.board).some((c) => c !== col && givesWin(c)) && !givesWin(col)
+    ? ' Watch the square above each disc you drop: some columns would let the computer win right on top.'
+    : '';
+  if (winningColumns(s.board, me).includes(col)) return { col, why: 'Drop here to win: it makes four in a row.' };
+  if (winningColumns(s.board, them).includes(col)) return { col, why: `Block here: the computer would get four in a row on its next turn.${avoid}` };
+  const threats = winningColumns(after, me).length;
+  let why: string;
+  if (threats >= 2) why = 'It makes two ways to win at once. The computer can only block one.';
+  else if (threats === 1) why = 'It makes three in a row with a space to finish it, so the computer has to answer.';
+  else if (col === 3) why = 'The middle column is part of the most lines, so a disc there helps you most.';
+  else why = 'Looking a few moves ahead, it keeps your lines open and blocks the computer’s.';
+  return { col, why: why + avoid };
+}
+
 export function isValidState(s: unknown): s is State {
   const st = s as State | null;
   const disc = (d: unknown) => d === 0 || d === 1;

@@ -1,5 +1,5 @@
 import { cardBack, cardFace, cardSlot, suitSvg } from '../../core/card-view';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { SUITS, cardName, suitName } from '../../core/cards';
 import { load, save } from '../../core/storage';
 import { formatTime } from '../../core/time';
@@ -254,7 +254,7 @@ export function mount(container: HTMLElement): () => void {
         (isStuck(state, history)
           ? stuckText(isStuck(state))
           : `Tap a card to move it. Tap the deck to turn cards over.${bestText}`);
-    showIcons(statusEl);
+    showNewButton(statusEl);
     markHint();
 
     if (state.won) showOverlay(boardEl, 'You win!', [['New game', () => newGame(state.draw)]]);

@@ -90,6 +90,12 @@
   outline-offset: -3px;
 }
 
+/* Hint: the first move of the Strong computer's play, from and to, dashed. */
+.bg-board .hint {
+  outline: 3px dashed var(--bg-mark);
+  outline-offset: -3px;
+}
+
 .bg-board .target::after {
   content: '';
   position: absolute;

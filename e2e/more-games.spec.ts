@@ -415,6 +415,17 @@ test('Code Breaker: fill a guess, get clue marks, and Hint fills the next', asyn
   await expectGoodLayout(page);
 });
 
+test('Four in a Row: a finished game has Play again right under the board', async ({ page }) => {
+  await page.goto('./');
+  const draw = { level: 'strong', board: Array(42).fill(null), turn: 0, starter: 0, result: 'draw', line: null, last: null, tally: { you: 2, computer: 1, draws: 1 } };
+  await page.evaluate((s) => localStorage.setItem('pg:fourinarow:state', JSON.stringify(s)), draw);
+  await page.goto('./#/fourinarow');
+  await expect(status(page)).toHaveText('The board is full: it’s a draw. Play again');
+  await expectGoodLayout(page);
+  await status(page).getByRole('button', { name: 'Play again' }).click();
+  await expect(status(page)).toHaveText(/^(Your turn|The computer)/);
+});
+
 test('Link Up: drag a line from a number, and Hint draws one', async ({ page }) => {
   await page.goto('./#/linkup');
   await expectGoodLayout(page);

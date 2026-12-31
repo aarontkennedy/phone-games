@@ -1,6 +1,6 @@
 import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { showOverlay, hideOverlay, confirmNew } from '../../core/ui';
 import {
   BOXES,
@@ -161,7 +161,7 @@ export function mount(container: HTMLElement): () => void {
     controlsEl.querySelector('.coach')?.remove();
     if (deciding) controlsEl.insertAdjacentHTML('afterbegin', coaching.html(tip ? tipText(tip) : ''));
     statusEl.textContent = statusText();
-    showIcons(statusEl);
+    showNewButton(statusEl);
 
     if (isGameOver(state)) {
       const score = total(state);
@@ -187,7 +187,7 @@ export function mount(container: HTMLElement): () => void {
   }
 
   function statusWords(): string {
-    if (isGameOver(state)) return `Game over. You scored ${total(state)}. Tap {new} to play again.`;
+    if (isGameOver(state)) return `Game over. You scored ${total(state)}. {new:Play again}`;
     const turn = `Turn ${turnNumber(state)} of ${BOXES.length}.`;
     if (state.rolls === 0) return `${turn} Tap Roll.`;
     if (earnsYachtBonus(state)) return `Another yacht: ${YACHT_BONUS} bonus points! Pick a box for it.`;

@@ -1,4 +1,5 @@
 import { cardBack, cardFace } from '../../core/card-view';
+import { coach } from '../../core/coach';
 import { cardId, cardName, sameCard, suitName, type Card } from '../../core/cards';
 import { load, save } from '../../core/storage';
 import { handColumns, handHtml } from '../../core/trick-view';
@@ -6,6 +7,7 @@ import { RECENT_HTML, recentMoves } from '../../core/recent';
 import { confirmNew, hideOverlay, showOverlay, levelSetting, settingsHtml } from '../../core/ui';
 import {
   GAME_POINTS,
+  advise,
   applyTurn,
   canTake,
   chooseTurn,
@@ -26,6 +28,7 @@ import {
   type Action,
   type Level,
   type State,
+  type Turn,
 } from './logic';
 import './style.css';
 
@@ -77,13 +80,17 @@ export function mount(container: HTMLElement): () => void {
       <div class="board-frame rm-table" data-board></div>
       <p class="status-line" data-status aria-live="polite"></p>
       ${RECENT_HTML}
-      <div class="controls">
+      <div class="controls" data-controls>
         <div class="rm-actions actions" data-actions></div>
       </div>
     </div>${settingsHtml(levelSetting())}`;
 
   const boardEl = container.querySelector<HTMLElement>('[data-board]')!;
   const actionsEl = container.querySelector<HTMLElement>('[data-actions]')!;
+  const controlsEl = container.querySelector<HTMLElement>('[data-controls]')!;
+  /** Hint: the Strong computer's next step and why, without a Right score, since it's
+   *  strategy by rules of thumb (src/core/coach.ts). */
+  const coaching = coach('rummy');
   const statusEl = container.querySelector<HTMLElement>('[data-status]')!;
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
   const recent = recentMoves(container, 'rummy');
@@ -91,6 +98,7 @@ export function mount(container: HTMLElement): () => void {
   function update(next: State | null) {
     if (!next) return;
     recent.add(moveText(state, next));
+    if (next.action !== state.action || next.phase !== state.phase || next.turn !== state.turn) coaching.asked = false;
     state = next;
     picked = [];
     save(STATE_KEY, state);
@@ -116,22 +124,38 @@ export function mount(container: HTMLElement): () => void {
   const layTarget = () => (myPlay() && mustOk() ? fits(state.table, picked) : -1);
   const canDiscard = () => myPlay() && !state.mustUse && picked.length === 1;
 
+  /** What the hint says to do, before why. */
+  function tipText(t: Turn): string {
+    if (t.action === 'stock') return '<b>Draw from the deck.</b>';
+    if (t.action === 'pile') {
+      const above = state.discard.length - t.index - 1;
+      return `Take the <b>${lower(state.discard[t.index])}</b> from the pile${above ? ` (and the ${above === 1 ? 'card' : `${above} cards`} above it)` : ''}.`;
+    }
+    if (t.action === 'meld') return `Meld <b>${meldText(t.cards)}</b>.`;
+    if (t.action === 'layoff') return `Lay off the <b>${and(t.cards.map(lower))}</b>.`;
+    return `Discard the <b>${lower(t.card)}</b>.`;
+  }
+
   function render() {
+    const deciding = myDraw() || myPlay();
+    const tip = deciding && coaching.asked ? advise(state, 0) : null;
+    const t = tip?.turn;
+    const hintCards = t && (t.action === 'meld' || t.action === 'layoff') ? t.cards : t?.action === 'discard' ? [t.card] : [];
     const melds = state.table.length
       ? state.table.map((m) => `<div class="rm-meld" role="img" aria-label="Meld: ${meldText(m)}">${m.map((c) => cardFace(c)).join('')}</div>`).join('')
       : '<span class="tt-muted">No melds yet</span>';
     const pile = state.discard
-      .map((c, i) => cardFace(c, { button: true, className: i >= handColumns(state.discard.length) ? 'next-row' : '', attrs: `data-pile="${i}"${myDraw() && canTake(state, 0, i) ? '' : ' disabled'}` }))
+      .map((c, i) => cardFace(c, { button: true, className: [i >= handColumns(state.discard.length) ? 'next-row' : '', t?.action === 'pile' && t.index === i ? 'hint' : ''].filter(Boolean).join(' '), attrs: `data-pile="${i}"${myDraw() && canTake(state, 0, i) ? '' : ' disabled'}` }))
       .join('');
     const cols = handColumns(state.discard.length);
     boardEl.innerHTML = `
       <p class="rm-info">Computer ${state.hands[1].length} cards<span class="tt-muted"> · Melded: you ${state.melded[0]}, it ${state.melded[1]}</span></p>
       <div class="rm-melds">${melds}</div>
       <div class="rm-piles">
-        <div class="rm-deck"><span>Deck ${state.stock.length}</span>${cardBack({ button: myDraw(), attrs: 'data-stock', label: 'Draw from the deck' })}</div>
+        <div class="rm-deck"><span>Deck ${state.stock.length}</span>${cardBack({ button: myDraw(), attrs: 'data-stock', label: 'Draw from the deck', className: t?.action === 'stock' ? 'hint' : '' })}</div>
         <div class="rm-pile-wrap"><span>Pile</span><div class="tt-hand rm-pile" aria-label="Discard pile"${cols === 7 ? '' : ` style="--hand-cols:${cols}"`}>${pile}</div></div>
       </div>
-      ${handHtml(state.hands[0], { playable: myPlay() ? 'all' : [], picked, received: state.mustUse ? [state.mustUse] : [] })}`;
+      ${handHtml(state.hands[0], { playable: myPlay() ? 'all' : [], picked, received: state.mustUse ? [state.mustUse] : [], marked: { hint: hintCards } })}`;
 
     container.querySelectorAll<HTMLElement>('[data-score]').forEach((el, p) => (el.textContent = String(state.scores[p])));
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
@@ -141,6 +165,8 @@ export function mount(container: HTMLElement): () => void {
       canDiscard() ? '<button class="btn" data-discard>Discard</button>' : '',
       myPlay() && state.before ? '<button class="btn secondary" data-undo>Undo</button>' : '',
     ].join('');
+    controlsEl.querySelector('.coach')?.remove();
+    if (deciding) controlsEl.insertAdjacentHTML('afterbegin', coaching.html(tip ? `Best: ${tipText(tip.turn)} ${tip.why}` : ''));
     statusEl.textContent = statusText();
 
     if (state.phase === 'handOver') showOverlay(boardEl, handTitle(), [['Next hand', () => start(nextHand(state))]]);
@@ -175,6 +201,11 @@ export function mount(container: HTMLElement): () => void {
     if (!myPlay()) return;
     const c = state.hands[0].find((h) => cardId(h) === el.dataset.card)!;
     picked = picked.some((p) => sameCard(p, c)) ? picked.filter((p) => !sameCard(p, c)) : [...picked, c];
+    render();
+  });
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
     render();
   });
   actionsEl.addEventListener('click', (e) => {

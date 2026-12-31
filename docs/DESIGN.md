@@ -259,7 +259,7 @@ player gets better rather than just getting told. Craps, Baccarat, Liar's Dice a
 Hint without a Right score: Craps and Baccarat have better and worse bets rather than one
 right one, Liar's Dice is a bluffing game (Hint gives the odds from your own dice), and
 Mines teaches reasoning (Hint outlines a square the numbers prove, and the number that
-proves it). Spades and Hearts have Hint without a Right score (card play by rules of thumb). The
+proves it). Spades and Hearts have Hint without a Right score (card play by rules of thumb), and so do Reversi, Backgammon, Checkers, Four in a Row, Mancala, Dots and Boxes, Gin Rummy and Rummy (the Strong computer's play, with the strategy behind it, at either level). The
 solitaires (Solitaire, Spider, Free Cells, Pyramid), the word games,
 Peg Solitaire, Cross Sums, Lights, Code Breaker, Link Up, Five Letters, Codeword, Word
 Chain, Block Puzzle, Match Three and Bubble Shooter keep plain Hint buttons, which suggest a move (or a word, a
@@ -290,8 +290,18 @@ The real-time games (Snake, Bricks and Missile Defense) have no Hint.
   of every set of open tiles. Pig is exact too: the best play to win for every score,
   worked out by scripts/make-pig.mjs (Neller and Presser's method) into policy.ts. Craps and Baccarat rank bets by the house's share (Baccarat's
   worked out exactly from a six-deck shoe in its tests); Mines finds squares the numbers
-  prove. Each game's rules say how its Hint decides.
-- **Shown on the board too:** cards or dice to keep get the dashed `hint` outline.
+  prove. Reversi's Hint is the Strong search's move, explained by the first rule of thumb
+  that fits (corner, exact endgame, a forced pass, a safe edge, fewer replies, the opening),
+  plus a warning off squares beside an empty corner; Backgammon's is the Strong play of the
+  whole roll, explained by what it does (hit, make a home or 7-point, leave no blot in
+  reach, run a back checker, bear off) or, with no contact left, as a race with both pip
+  counts. Checkers, Four in a Row and Dots and Boxes give the Strong move with the first
+  reason that fits (a jump or king; a win, block or double threat; a box to take, a safe
+  line, the fewest boxes given away). Mancala prefers a free turn or capture when it's
+  within a seed of Strong's best, since those are the moves to learn first. Gin and Rummy
+  give the Strong player's draw, discard, knock, meld or lay-off. Each game's rules say how
+  its Hint decides.
+- **Shown on the board too:** cards or dice to keep get the dashed `hint` outline, as do the board games' squares, columns and Backgammon's first move (from and to). Mancala and Dots and Boxes already dash other things (the pit just played, open lines), so their hint is a thick orange outline or line instead.
 
 ## Touch
 
@@ -400,8 +410,10 @@ Every game has a **How to play** page, written for someone who has never played 
 - **Steps:** explain a turn in the order a new player needs it. Name the on-screen
   buttons and numbers exactly as they appear (**Undo**, **Best**, **Flag**). An icon-only
   button is shown as its icon, not named in words: `${NEW_GAME}` and `${SETTINGS}` from
-  src/core/icons.ts (screen readers read the button's name). Status lines do the same
-  with `{new}` and `showIcons(statusEl)`. Say what
+  src/core/icons.ts (screen readers read the button's name). A status line that ends a
+  game doesn't send the player to the top bar: `{new:Play again}` and
+  `showNewButton(statusEl)` put a real button there, which taps the game's New button
+  (so it still asks first mid-game). Say what
   ends the game and how you win. Use plain words, not jargon (say "join", not "merge").
 - **Tips:** a few beginner strategies.
 - **Enforced by tests:** `src/games/index.test.ts` requires rules for every game, with

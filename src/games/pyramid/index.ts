@@ -1,6 +1,6 @@
 import { cardBack, cardFace, cardSlot } from '../../core/card-view';
 import { cardName, type Card } from '../../core/cards';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { load, save } from '../../core/storage';
 import { confirmNew, hideOverlay, showOverlay, stuckText } from '../../core/ui';
 import {
@@ -111,7 +111,7 @@ export function mount(container: HTMLElement): () => void {
           : picked
             ? `Now tap a card that makes 13 with ${named(cardAt(state, picked)!)}, or tap it again to let it go.`
             : 'Tap two free cards that add up to 13, or a king. Tap the deck to turn a card.');
-    showIcons(statusEl);
+    showNewButton(statusEl);
     if (state.won) showOverlay(boardEl, 'You win!', [['New game', startNew]]);
     else hideOverlay(boardEl);
   }

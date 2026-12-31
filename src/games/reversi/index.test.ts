@@ -38,6 +38,20 @@ describe('Reversi screen', () => {
     expect(status()).toBe('Your turn: tap a square with a ring to place a purple disc.');
   });
 
+  it('gives a Hint on your turn: the dashed square and why, for that move only', () => {
+    const { $, $$, status } = setup();
+    expect($$('.rv-sq.hint')).toHaveLength(0);
+    $('[data-hint]').click();
+    expect($('[data-tip]').textContent).toBe('Best: the dashed square. In the opening, flip few discs and stay near the middle: it leaves the computer fewer good moves.');
+    expect($$('.rv-sq.hint')).toHaveLength(1);
+    expect(status()).toMatch(/^Your turn/);
+    $$<HTMLButtonElement>('.rv-sq.hint')[0].click();
+    expect($('[data-controls]').hidden).toBe(true);
+    vi.advanceTimersByTime(AI_DELAY);
+    expect($('[data-hint]')).not.toBeNull();
+    expect($$('.rv-sq.hint')).toHaveLength(0);
+  });
+
   it('plays your move, then the computer answers after a pause', () => {
     const { $, sq, stored, status } = setup();
     sq(2, 3).click();
@@ -60,7 +74,7 @@ describe('Reversi screen', () => {
   it('shows the result and the rounds won, then a new round', () => {
     const won = setup({ ...newGame(), board: board(['.xo.....', ...empty]) });
     won.sq(0, 0).click();
-    expect(won.status()).toBe('You win! Rounds won: you 1, computer 0. Tap  for another round.');
+    expect(won.status()).toBe('You win! Rounds won: you 1, computer 0. Play again');
     won.$('[data-new]').click();
     expect(won.stored()).toMatchObject({ starter: 1, turn: 1, result: null });
 

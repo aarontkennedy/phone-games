@@ -139,19 +139,60 @@ export function choosePit(s: State, rng: Rng = Math.random): number {
     });
     return good.length && rng() < 0.5 ? good[randomInt(good.length, rng)] : moves[randomInt(moves.length, rng)];
   }
-  let best = moves[0];
-  let bestScore = -Infinity;
-  for (const pit of moves) {
-    const r = sow(s.board, s.turn, pit);
-    const side = s.turn;
+  const scores = pitScores(s);
+  return scores.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+}
+
+/** Strong's score for each pit you could play: the store lead it expects, looking ahead. */
+function pitScores(s: State): [number, number][] {
+  const side = s.turn;
+  return legalPits(s.board, side).map((pit) => {
+    const r = sow(s.board, side, pit);
     const v = r.over
       ? 100 * Math.sign(r.board[STORE[side]] - r.board[STORE[other(side)]]) + r.board[STORE[side]] - r.board[STORE[other(side)]]
       : r.again
         ? search(r.board, side, DEPTH - 1, -Infinity, Infinity)
         : -search(r.board, other(side), DEPTH - 1, -Infinity, Infinity);
-    if (v > bestScore) [best, bestScore] = [pit, v];
+    return [pit, v];
+  });
+}
+
+/** The most seeds `side` could capture with one move on `board`. */
+const biggestCapture = (board: number[], side: Side) => Math.max(0, ...legalPits(board, side).map((p) => sow(board, side, p).captured));
+
+export interface Advice {
+  pit: number;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/**
+ * Hint for whoever's turn it is: the Strong computer's pit, and the idea behind it,
+ * whatever level the computer is playing at.
+ */
+export function advise(s: State): Advice | null {
+  if (s.result !== null || !legalPits(s.board, s.turn).length) return null;
+  const side = s.turn;
+  // Strong's pit, unless an extra turn or a capture is within a seed of it: those are
+  // the moves a newer player should learn to look for first.
+  const scores = pitScores(s);
+  const top = Math.max(...scores.map(([, v]) => v));
+  const close = scores.filter(([, v]) => v >= top - 1).map(([p]) => p);
+  const pit =
+    close.find((p) => sow(s.board, side, p).again) ??
+    close.find((p) => sow(s.board, side, p).captured) ??
+    scores.find(([, v]) => v === top)![0];
+  const r = sow(s.board, side, pit);
+  const toStore = STORE[side] - pit;
+  if (r.over) {
+    const lead = r.board[STORE[side]] - r.board[STORE[other(side)]];
+    return { pit, why: lead > 0 ? 'It ends the game with you ahead.' : 'It ends the game while it can do the least harm.' };
   }
-  return best;
+  if (r.again) return { pit, why: `Its last seed lands in your store, so you go again. A pit reaches the store exactly when its seeds match the pits left to go (${toStore} here).` };
+  if (r.captured) return { pit, why: `Its last seed lands in an empty pit of yours, so you capture ${r.captured} seeds: that seed and everything across from it.` };
+  const threat = biggestCapture(s.board, other(side));
+  if (threat > biggestCapture(r.board, other(side))) return { pit, why: `It moves seeds out of reach: the computer could have captured ${threat}.` };
+  return { pit, why: 'Looking a few moves ahead, it sets up extra turns and captures for you, and leaves the computer few.' };
 }
 
 export function isValidState(s: unknown): s is State {

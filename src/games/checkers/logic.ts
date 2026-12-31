@@ -174,6 +174,42 @@ export function chooseMove(s: State, rng: Rng = Math.random): Move {
   return best;
 }
 
+export interface Advice {
+  move: Move;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/**
+ * Hint for whoever's turn it is: the Strong computer's move, and the idea behind it,
+ * whatever level the computer is playing at.
+ */
+export function advise(s: State): Advice | null {
+  const moves = s.result === null ? legalMoves(s.board, s.turn) : [];
+  if (!moves.length) return null;
+  const me = s.turn;
+  const them: Side = me === 0 ? 1 : 0;
+  const m = moves.length === 1 ? moves[0] : chooseMove({ ...s, level: 'strong' });
+  const after = applyMove(s.board, m);
+  const exposed = (board: (Piece | null)[]) => legalMoves(board, them).some((x) => x.captured.length);
+  const crowns = !s.board[m.from]!.king && after[m.path.at(-1)!]!.king;
+  const backRow = me === 0 ? 7 : 0;
+  const n = m.captured.length;
+  const reasons: string[] = [];
+  if (n) reasons.push(moves.length === 1 ? 'You have to jump when you can, and this is the only jump.' : n > 1 ? `It jumps ${n} pieces in one move.` : 'You have to jump when you can, and this jump leaves you best placed.');
+  if (crowns) reasons.push('It crowns a king, which can move backward as well as forward.');
+  if (!n && !exposed(after) && moves.some((x) => exposed(applyMove(s.board, x)))) reasons.push('It doesn’t leave a piece the computer can jump.');
+  if (!n && exposed(after)) {
+    const replies = legalMoves(after, them);
+    const trade = replies.every((x) => legalMoves(applyMove(after, x), me).some((y) => y.captured.length));
+    reasons.push(trade ? 'It offers a trade: the computer must jump, and then you jump back.' : 'It gives up a piece, but looking a few moves ahead, every other move turns out worse.');
+  }
+  if (!reasons.length && Math.floor(m.from / 8) !== backRow && moves.some((x) => Math.floor(x.from / 8) === backRow))
+    reasons.push('It keeps your back row filled, so the computer can’t crown kings there.');
+  if (!reasons.length) reasons.push('Looking a few moves ahead, it keeps your pieces together and moving toward the far row to crown.');
+  return { move: m, why: reasons.slice(0, 2).join(' ') };
+}
+
 export function isValidState(s: unknown): s is State {
   const st = s as State | null;
   const side = (x: unknown) => x === 0 || x === 1;

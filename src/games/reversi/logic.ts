@@ -156,6 +156,43 @@ export function chooseMove(s: State, rng: Rng = Math.random): number {
   return best;
 }
 
+// The squares beside each corner: taking one while the corner is empty can hand it over.
+const NEAR_CORNER: Record<number, number> = { 1: 0, 8: 0, 9: 0, 6: 7, 15: 7, 14: 7, 48: 56, 57: 56, 49: 56, 55: 63, 62: 63, 54: 63 };
+const onEdge = (i: number) => i < SIZE || i >= SIZE * (SIZE - 1) || i % SIZE === 0 || i % SIZE === SIZE - 1;
+
+export interface Advice {
+  move: number;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/**
+ * Hint for whoever's turn it is: the Strong computer's move, and the strategy behind it,
+ * whatever level the computer is playing at.
+ */
+export function advise(s: State): Advice | null {
+  const moves = s.result === null ? legalMoves(s.board, s.turn) : [];
+  if (!moves.length) return null;
+  const move = chooseMove({ ...s, level: 'strong' });
+  const them = other(s.turn);
+  const repliesTo = (m: number) => legalMoves(place(s.board, s.turn, m, flips(s.board, s.turn, m)), them).length;
+  const replies = repliesTo(move);
+  const most = Math.max(...moves.map(repliesTo));
+  const risky = (i: number) => i in NEAR_CORNER && s.board[NEAR_CORNER[i]] === null;
+  const endgame = s.board.filter((c) => c === null).length <= ENDGAME;
+  let why: string;
+  if (CORNERS.includes(move)) why = 'Take the corner: a disc there can never be flipped back.';
+  else if (endgame) return { move, why: 'Near the end, count it out: played through to the last square, this move finishes with the most discs.' };
+  else if (!replies) why = 'It leaves the computer no move at all, so it has to pass.';
+  else if (onEdge(move) && !risky(move)) why = 'An edge square is hard for the computer to flip back.';
+  else if (replies < most)
+    why = `It leaves the computer ${replies === 1 ? 'just 1 move' : `${replies} moves`} (another square would leave ${most}). The fewer moves it has, the sooner it runs out of good ones.`;
+  else if (s.board.filter((c) => c === null).length > 44) why = 'In the opening, flip few discs and stay near the middle: it leaves the computer fewer good moves.';
+  else why = 'Looking a few moves ahead, it gives you the best position: corners and edges for you, few moves for the computer.';
+  const avoid = moves.some(risky) && !risky(move) ? ' Stay off the squares beside an empty corner: they can give the computer that corner.' : '';
+  return { move, why: why + avoid };
+}
+
 export function isValidState(s: unknown): s is State {
   if (!s || typeof s !== 'object') return false;
   const st = s as State;

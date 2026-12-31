@@ -29,6 +29,13 @@
   outline-offset: -3px;
 }
 
+/* Hint: the square the Strong computer would play, dashed so it isn't mistaken for the
+   computer's last move. */
+.rv-sq.hint {
+  outline: 3px dashed var(--rv-mark);
+  outline-offset: -4px;
+}
+
 .rv-sq.target::after {
   content: '';
   width: 36%;

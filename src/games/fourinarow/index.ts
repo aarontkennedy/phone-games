@@ -1,7 +1,8 @@
+import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { confirmNew, levelSetting, settingsHtml } from '../../core/ui';
-import { COLS, ROWS, chooseColumn, drop, isValidState, landingRow, newGame, newRound, type Level, type State } from './logic';
+import { COLS, ROWS, advise, chooseColumn, drop, isValidState, landingRow, newGame, newRound, type Level, type State } from './logic';
 import './style.css';
 
 const STATE_KEY = 'fourinarow:state';
@@ -22,14 +23,20 @@ export function mount(container: HTMLElement): () => void {
       </div>
       <div class="board-frame fir-board" data-board></div>
       <p class="status-line" data-status aria-live="polite"></p>
+      <div class="controls" data-controls></div>
     </div>${settingsHtml(levelSetting())}`;
 
   const boardEl = container.querySelector<HTMLElement>('[data-board]')!;
   const statusEl = container.querySelector<HTMLElement>('[data-status]')!;
+  const controlsEl = container.querySelector<HTMLElement>('[data-controls]')!;
+  /** Hint: the Strong computer's column and why, without a Right score, since it's
+   *  strategy by rules of thumb (src/core/coach.ts). */
+  const coaching = coach('fourinarow');
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
 
   function update(next: State | null) {
     if (!next) return;
+    if (next.board !== state.board || next.turn !== state.turn) coaching.asked = false;
     state = next;
     save(STATE_KEY, state);
     render();
@@ -40,6 +47,8 @@ export function mount(container: HTMLElement): () => void {
   }
 
   function render() {
+    const deciding = state.result === null && state.turn === 0;
+    const tip = deciding && coaching.asked ? advise(state) : null;
     // One button per column; each holds that column's six spaces, top to bottom.
     boardEl.innerHTML = Array.from({ length: COLS }, (_, c) => {
       const full = landingRow(state.board, c) < 0;
@@ -52,24 +61,31 @@ export function mount(container: HTMLElement): () => void {
         return `<span class="fir-space ${cls}"></span>`;
       }).join('');
       const disabled = full || state.result !== null || state.turn !== 0;
-      return `<button class="fir-col" data-col="${c}" aria-label="Column ${c + 1}${full ? ', full' : ''}"${disabled ? ' disabled' : ''}>${spaces}</button>`;
+      return `<button class="fir-col${tip?.col === c ? ' hint' : ''}" data-col="${c}" aria-label="Column ${c + 1}${full ? ', full' : ''}"${disabled ? ' disabled' : ''}>${spaces}</button>`;
     }).join('');
     container.querySelector('[data-you]')!.textContent = String(state.tally.you);
     container.querySelector('[data-computer]')!.textContent = String(state.tally.computer);
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
+    controlsEl.innerHTML = coaching.html(deciding ? (tip ? `Best: the <b>dashed column</b>. ${tip.why}` : '') : null);
+    controlsEl.hidden = !deciding;
     statusEl.textContent =
       state.result === 0
-        ? 'You win! Tap {new} for another round.'
+        ? 'You win! {new:Play again}'
         : state.result === 1
-          ? 'The computer wins. Tap {new} for another round.'
+          ? 'The computer wins. {new:Play again}'
           : state.result === 'draw'
-            ? 'The board is full: it’s a draw. Tap {new} for another round.'
+            ? 'The board is full: it’s a draw. {new:Play again}'
             : state.turn === 0
               ? 'Your turn: tap a column to drop a purple disc.'
               : 'The computer is thinking…';
-    showIcons(statusEl);
+    showNewButton(statusEl);
   }
 
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
+    render();
+  });
   boardEl.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLButtonElement>('[data-col]');
     if (el) update(drop(state, Number(el.dataset.col)));

@@ -340,6 +340,31 @@ export function applyTurn(s: State, p: Player, t: Turn): State | null {
   return discard(s, p, t.card);
 }
 
+export interface Advice {
+  turn: Turn;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/** Hint for `p`'s next step: the Strong computer's draw, meld, lay-off or discard, and why. */
+export function advise(s: State, p: Player): Advice | null {
+  if (s.turn !== p || (s.phase !== 'draw' && s.phase !== 'play')) return null;
+  const turn = chooseTurn({ ...s, level: 'strong' }, p);
+  const hand = s.hands[p];
+  if (turn.action === 'stock') return { turn, why: 'No card in the pile would let you meld enough to be worth taking.' };
+  if (turn.action === 'pile') {
+    const gain = meldable([...hand, ...s.discard.slice(turn.index)], s.table).points - meldable(hand, s.table).points;
+    return { turn, why: `With it, you can meld ${gain} more points this turn.` };
+  }
+  if (s.mustUse && (turn.action === 'meld' || turn.action === 'layoff')) return { turn, why: 'You took a card from the pile, so it has to be melded this turn.' };
+  if (turn.action === 'meld') return { turn, why: 'Cards you meld score for you; cards still in your hand when the hand ends count against you.' };
+  if (turn.action === 'layoff') return { turn, why: 'You can add to any meld on the table, yours or the computer’s, and those cards score for you.' };
+  const c = turn.card;
+  const helps = hand.some((x) => !sameCard(x, c) && (x.rank === c.rank || (x.suit === c.suit && Math.abs(x.rank - c.rank) <= 2)));
+  const why = helps ? 'Of all your cards, it’s the least likely to make a meld.' : 'It has no pair and no near neighbour in its suit, so it’s the least likely to make a meld.';
+  return { turn, why: cardPoints(c) >= 10 ? `${why} High cards cost the most if the computer goes out first.` : why };
+}
+
 export function isValidState(s: unknown): s is State {
   const st = s as State | null;
   const cards = (a: unknown) => Array.isArray(a) && a.every(isCard);

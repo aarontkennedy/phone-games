@@ -36,6 +36,12 @@ button.ck-sq:not(:disabled) {
   outline-offset: -3px;
 }
 
+/* Hint: the Strong computer's move, from and to, dashed. */
+.ck-sq.hint {
+  outline: 3px dashed var(--ck-light);
+  outline-offset: -4px;
+}
+
 .ck-sq.target::after {
   content: '';
   width: 32%;

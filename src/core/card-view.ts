@@ -37,10 +37,10 @@ export function cardFace(card: Card, { button = false, attrs = '', className = '
 }
 
 /** A face-down card. */
-export function cardBack({ button = false, attrs = '', label = 'Face-down card' }: CardOptions = {}): string {
+export function cardBack({ button = false, attrs = '', label = 'Face-down card', className = '' }: CardOptions = {}): string {
   const tag = button ? 'button' : 'div';
   const role = button ? '' : ' role="img"';
-  return `<${tag} class="card back" aria-label="${label}"${role} ${attrs}></${tag}>`;
+  return `<${tag} class="card back${className ? ` ${className}` : ''}" aria-label="${label}"${role} ${attrs}></${tag}>`;
 }
 
 /** An empty place where a pile goes. `content` can show what belongs there, e.g. a suit. */

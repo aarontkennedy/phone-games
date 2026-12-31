@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../core/random';
-import { chooseMove, count, evaluate, flips, isValidState, legalMoves, move, newGame, newRound, type Cell, type State } from './logic';
+import { advise, chooseMove, count, evaluate, flips, isValidState, legalMoves, move, newGame, newRound, type Cell, type State } from './logic';
 
+const pick = <T>(xs: T[], rng: () => number) => xs[Math.floor(rng() * xs.length)];
 const at = (r: number, c: number) => r * 8 + c;
 /** A board from rows of 'o' (you), 'x' (computer) and '.' (empty). */
 function board(rows: string[]): Cell[] {
@@ -126,4 +127,55 @@ describe('saves', () => {
     }
     expect(isValidState({ ...newGame(), board: Array(64).fill(0), result: 0, last: 5, passed: 1 })).toBe(true);
   });
+});
+
+describe('Hint', () => {
+  const empty = Array(6).fill('........');
+
+  it('takes a corner when it can, since a corner disc can’t be flipped', () => {
+    const s = state(['.xo.....', '........', ...empty]);
+    expect(advise(s)).toEqual({ move: 0, why: 'Take the corner: a disc there can never be flipped back.' });
+  });
+
+  it('counts the last few squares out exactly', () => {
+    const s = state(['xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'oooooooo', 'xxxxxxxx', 'o......x']);
+    expect(advise(s)!.why).toMatch(/^Near the end, count it out/);
+  });
+
+  it('says when a move leaves the computer stuck', () => {
+    const s = state(['oxx.....', ...empty, '.......x']);
+    expect(advise(s)).toEqual({ move: 3, why: 'It leaves the computer no move at all, so it has to pass.' });
+  });
+
+  it('has nothing to say when the game is over or there’s no move', () => {
+    expect(advise({ ...newGame(), result: 0 })).toBeNull();
+    expect(advise(state(['o.......', ...empty, '........']))).toBeNull();
+  });
+
+  it('always hints a legal move, with a reason, and uses every reason over many games', () => {
+    const rng = seededRng(7);
+    const seen = new Set<string>();
+    for (let g = 0; g < 6; g++) {
+      let s: State | null = newGame('easy');
+      for (let turn = 0; s && s.result === null; turn++) {
+        // A hint on every third turn of yours: Strong's search is slow under coverage.
+        if (s.turn === 0 && turn % 3 === g % 3) {
+          const a = advise(s)!;
+          expect(legalMoves(s.board, 0)).toContain(a.move);
+          seen.add(a.why.replace('just 1 move', 'N moves').replace(/\d+/g, 'N').split(/[.:(]/)[0]);
+          if (a.why.includes('Stay off')) seen.add('avoid');
+          s = move(s, pick(legalMoves(s.board, 0), rng));
+        } else s = move(s, s.turn === 0 ? pick(legalMoves(s.board, 0), rng) : chooseMove(s, rng));
+      }
+    }
+    expect([...seen].sort()).toEqual([
+      'An edge square is hard for the computer to flip back',
+      'In the opening, flip few discs and stay near the middle',
+      'It leaves the computer N moves ',
+      'Looking a few moves ahead, it gives you the best position',
+      'Near the end, count it out',
+      'Take the corner',
+      'avoid',
+    ]);
+  }, 60_000); // Strong's search, slow under coverage
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../core/random';
-import { chooseTurn, evaluate, isValidState, legalMoves, move, newGame, newRound, pips, roll, sequences, undoTurn, type State } from './logic';
+import { advise, chooseTurn, evaluate, isValidState, legalMoves, move, newGame, newRound, pips, roll, sequences, undoTurn, type State } from './logic';
 
 /** A position from {point: count} (positive yours, negative the computer's), with the rest off. */
 function pos(points: Record<number, number>, o: Partial<State> = {}): State {
@@ -119,4 +119,45 @@ describe('saves', () => {
       expect(isValidState(bad), JSON.stringify(bad).slice(0, 60)).toBe(false);
     }
   });
+});
+
+describe('Hint', () => {
+  it('plays an opening 3 and 1 by making the 5-point', () => {
+    const a = advise(rolled(newGame(), [3, 1]))!;
+    expect(a.text).toBe('8 to 5, 6 to 5');
+    expect(a.why).toMatch(/^It makes your 5-point/);
+  });
+
+  it('says when it’s a race, with both pip counts', () => {
+    const a = advise(rolled(pos({ 0: 2, 3: 1, 20: -2 }), [6, 5]))!;
+    expect(a.why).toBe('It’s a race now (no checker can be hit), so bear off whenever you can. You have 6 pips to go; the computer has 8.');
+    expect(advise(rolled(pos({ 10: 1, 20: -2 }), [2, 1]))!.why).toMatch(/so bring everything home/);
+  });
+
+  it('has nothing to say before you roll, or once the game is over', () => {
+    expect(advise(newGame())).toBeNull();
+    expect(advise({ ...rolled(newGame(), [3, 1]), result: 0 })).toBeNull();
+  });
+
+  it('always hints a legal way to play the roll, and uses every reason over many games', () => {
+    const rng = seededRng(3);
+    const seen = new Set<string>();
+    const reasons = ['hits', 'makes your', 'leaves no lone', 'runs a back', 'bears off', 'race now', 'best balance'];
+    for (let g = 0; g < 10; g++) {
+      let s: State | null = newGame('easy');
+      for (let step = 0; s && s.result === null && step < 400; step++) {
+        if (!s.dice.length) s = roll(s, rng);
+        else if (s.turn === 0) {
+          const a = advise(s)!;
+          reasons.filter((r) => a.why.includes(r)).forEach((r) => seen.add(r));
+          let t: State | null = s;
+          for (const m of a.moves) t = t && t.turn === 0 ? move(t, m) : null;
+          expect(t).not.toBeNull();
+          const options = sequences(s);
+          s = options[Math.floor(rng() * options.length)].reduce<State | null>((st, m) => st && move(st, m), s);
+        } else s = move(s, chooseTurn(s, rng)[0]);
+      }
+    }
+    expect([...seen].sort()).toEqual([...reasons].sort());
+  }, 60_000);
 });

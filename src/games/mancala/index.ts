@@ -1,7 +1,8 @@
+import { coach } from '../../core/coach';
 import { load, save } from '../../core/storage';
-import { showIcons } from '../../core/icons';
+import { showNewButton } from '../../core/icons';
 import { confirmNew, levelSetting, settingsHtml } from '../../core/ui';
-import { STORE, choosePit, isValidState, legalPits, move, newGame, newRound, pitsOf, type Level, type State } from './logic';
+import { STORE, advise, choosePit, isValidState, legalPits, move, newGame, newRound, pitsOf, type Level, type State } from './logic';
 import './style.css';
 
 const STATE_KEY = 'mancala:state';
@@ -24,14 +25,21 @@ export function mount(container: HTMLElement): () => void {
       </div>
       <div class="board-frame mc-board" data-board></div>
       <p class="status-line" data-status aria-live="polite"></p>
+      <div class="controls" data-controls></div>
     </div>${settingsHtml(levelSetting())}`;
 
   const boardEl = container.querySelector<HTMLElement>('[data-board]')!;
   const statusEl = container.querySelector<HTMLElement>('[data-status]')!;
+  const controlsEl = container.querySelector<HTMLElement>('[data-controls]')!;
+  /** Hint: the Strong computer's pit and why, without a Right score, since it's
+   *  strategy by rules of thumb (src/core/coach.ts). */
+  const coaching = coach('mancala');
+  let hinted: number | null = null;
   const levelBtns = container.querySelectorAll<HTMLButtonElement>('[data-level]');
 
   function update(next: State | null) {
     if (!next) return;
+    if (next.board !== state.board || next.turn !== state.turn) coaching.asked = false;
     state = next;
     save(STATE_KEY, state);
     render();
@@ -44,7 +52,7 @@ export function mount(container: HTMLElement): () => void {
   function pitHtml(i: number, playable: boolean): string {
     const n = state.board[i];
     const mine = i < 6;
-    const cls = ['mc-pit', state.last?.pit === i ? 'played' : '', state.last?.end === i ? 'landed' : ''].filter(Boolean).join(' ');
+    const cls = ['mc-pit', state.last?.pit === i ? 'played' : '', state.last?.end === i ? 'landed' : '', hinted === i ? 'hint' : ''].filter(Boolean).join(' ');
     const label = `${mine ? 'Your' : 'Computer’s'} pit ${mine ? i + 1 : i - 6}: ${seeds(n)}`;
     return mine
       ? `<button class="${cls}" data-pit="${i}" aria-label="${label}"${playable ? '' : ' disabled'}>${n}</button>`
@@ -53,6 +61,8 @@ export function mount(container: HTMLElement): () => void {
 
   function render() {
     const mine = new Set(state.result === null && state.turn === 0 ? legalPits(state.board, 0) : []);
+    const tip = mine.size && coaching.asked ? advise(state) : null;
+    hinted = tip?.pit ?? null;
     const store = (side: 0 | 1) => {
       const i = STORE[side];
       const cls = ['mc-store', side === 0 ? 'you' : 'them', state.last?.end === i ? 'landed' : ''].filter(Boolean).join(' ');
@@ -66,15 +76,17 @@ export function mount(container: HTMLElement): () => void {
     container.querySelector('[data-you]')!.textContent = String(state.board[STORE[0]]);
     container.querySelector('[data-computer]')!.textContent = String(state.board[STORE[1]]);
     levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === state.level)));
+    controlsEl.innerHTML = coaching.html(mine.size ? (tip ? `Best: the pit with the <b>orange outline</b>. ${tip.why}` : '') : null);
+    controlsEl.hidden = !mine.size;
     statusEl.textContent = statusText();
-    showIcons(statusEl);
+    showNewButton(statusEl);
   }
 
   function statusText(): string {
     const rounds = `Rounds won: you ${state.tally.you}, computer ${state.tally.computer}.`;
-    if (state.result === 0) return `You win! ${rounds} Tap {new} for another round.`;
-    if (state.result === 1) return `The computer wins. ${rounds} Tap {new} for another round.`;
-    if (state.result === 'draw') return `It’s a draw. ${rounds} Tap {new} for another round.`;
+    if (state.result === 0) return `You win! ${rounds} {new:Play again}`;
+    if (state.result === 1) return `The computer wins. ${rounds} {new:Play again}`;
+    if (state.result === 'draw') return `It’s a draw. ${rounds} {new:Play again}`;
     const last = state.last;
     const whoDid = last?.side === 0 ? 'You' : 'The computer';
     const what = !last ? '' : last.captured ? `${whoDid} captured ${seeds(last.captured)}. ` : last.again ? `${whoDid} ended in the store, so ${last.side === 0 ? 'you go' : 'it goes'} again. ` : '';
@@ -82,6 +94,11 @@ export function mount(container: HTMLElement): () => void {
     return `${what}Your turn: tap one of your pits on the bottom row.`;
   }
 
+  controlsEl.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-hint]')) return;
+    coaching.asked = true;
+    render();
+  });
   boardEl.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLButtonElement>('[data-pit]');
     if (el && state.turn === 0) update(move(state, Number(el.dataset.pit)));

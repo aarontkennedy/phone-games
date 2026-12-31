@@ -18,6 +18,13 @@
   cursor: pointer;
 }
 
+/* Hint: the column the Strong computer would play, dashed in the text color, since the
+   highlight orange is close to the computer's discs. */
+.fir-col.hint {
+  outline: 3px dashed var(--text);
+  outline-offset: 1px;
+}
+
 .fir-col:disabled {
   cursor: default;
 }

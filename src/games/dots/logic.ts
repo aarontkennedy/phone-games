@@ -114,6 +114,25 @@ export function chooseLine(s: State, rng: Rng = Math.random): number {
   return best;
 }
 
+export interface Advice {
+  line: number;
+  /** Why, as a rule of thumb a newer player can use again. */
+  why: string;
+}
+
+/**
+ * Hint for whoever's turn it is: the Strong computer's line, and the idea behind it,
+ * whatever level the computer is playing at.
+ */
+export function advise(s: State): Advice | null {
+  if (s.result !== null) return null;
+  const line = chooseLine({ ...s, level: 'strong' }, () => 0);
+  if (closing(s).includes(line)) return { line, why: 'It draws the last side of a box: the box is yours, and you go again.' };
+  if (safe(s).includes(line)) return { line, why: 'It doesn’t draw the third side of any box, so the computer has nothing to take. Never draw a third side while you have a choice.' };
+  const n = givesAway(s, line);
+  return { line, why: `Every line left now gives boxes away. This one gives the fewest (${n}): hand over short chains first and save the long ones.` };
+}
+
 export function isValidState(s: unknown): s is State {
   const st = s as State | null;
   const side = (v: unknown) => v === 0 || v === 1;

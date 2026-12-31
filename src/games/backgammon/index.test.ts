@@ -36,6 +36,22 @@ describe('Backgammon screen', () => {
     expect(status()).toMatch(/^Your turn: tap Roll/);
   });
 
+  it('has no Hint before you roll', () => {
+    expect(setup().$('[data-hint]')).toBeNull();
+  });
+
+  it('gives a Hint once you’ve rolled: the whole play and why, kept for the rest of the roll', () => {
+    const { $, pt, status } = setup(rolled([3, 1]));
+    $('[data-hint]').click();
+    const why = 'It makes your 5-point and leaves no lone checker the computer can hit. Two checkers on a point are safe, and a point near home blocks the computer’s back checkers.';
+    expect($('[data-tip]').textContent).toBe(`Best: 8 to 5, 6 to 5. ${why}`);
+    expect([7, 4].map((i) => pt(i).classList.contains('hint'))).toEqual([true, true]);
+    pt(7).click();
+    pt(4).click();
+    expect($('[data-tip]').textContent).toBe(`Best: 6 to 5. ${why}`);
+    expect(status()).toMatch(/^You rolled 3 and 1/);
+  });
+
   it('rolls, picks a checker, marks where it can go, and moves it', () => {
     const { pt, stored, status, $ } = setup(rolled([3, 1]));
     expect(status()).toBe('You rolled 3 and 1. Tap a checker to move.');
@@ -94,7 +110,7 @@ describe('Backgammon screen', () => {
 
   it('shows a win, and New starts again (asking first mid-game)', () => {
     const won = setup({ ...newGame(), result: 0, gammon: true, tally: { you: 2, computer: 0 } });
-    expect(won.status()).toBe('You win a gammon, worth 2! Tap  for another game.');
+    expect(won.status()).toBe('You win a gammon, worth 2! Play again');
     won.$<HTMLButtonElement>('[data-new]').click();
     expect(won.stored().result).toBeNull();
     won.unmount();
