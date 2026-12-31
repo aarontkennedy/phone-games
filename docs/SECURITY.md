@@ -64,6 +64,11 @@ Recheck these at every dependency check, and remove an entry once it's resolved.
     for glob ^11 but only calls `globSync`, which glob 14 still has; check that the build
     still precaches every file in dist. Remove them once workbox-build depends on a fixed
     glob itself.
+  - New moderate advisories (checked 2026-12-31) cover the overridden glob 14.0.9 and
+    minimatch 11.0.13, and the @isaacs/nonrecursive-glob-match under it. The first fixed
+    versions (glob 15.0.14, minimatch 11.0.26) came out 2026-12-25, so they pass the 7-day
+    wait on 2027-01-01. Then move the overrides to them, check workbox-build still finds
+    `globSync` in glob 15, and that the build precaches every file in dist.
   - deepmerge (under @rollup/plugin-node-resolve) has no fixed version. It only merges
     our own build config, so the prototype issue can't be reached.
 
